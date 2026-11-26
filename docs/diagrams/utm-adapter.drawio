@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="eFpmY8VyQcHJic5dv1ab">
-    <mxGraphModel dx="2214" dy="1188" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1762" dy="863" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -64,170 +64,170 @@
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-22" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;FOSS GCS&lt;/h1&gt;&lt;p&gt;This depicts UTM Adapter works with FOSS GCS e.g. QGCS, Mission Planner&lt;/p&gt;" vertex="1">
           <mxGeometry height="120" width="180" x="-845" y="5" as="geometry" />
         </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-23" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;editableCssRules=.*;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iODAwLjAwMTQ2NDg0Mzc1IiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iLTAuMDAwMDk0NDEzNzU3MzI0MjE4NzUgMCAxMDAuMDAwMTgzMTA1NDY4NzUgMTAwIiBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiBjbGFzcz0iaWNvbmlmeSBpY29uaWZ5LS1naXMiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiPjxwYXRoIGQ9Ik0xOS41MyAyOC40OWEzLjg1MiAzLjg1MiAwIDAgMC0zLjUzMyAyLjM0M0M2LjcwNiAzMS4zNjQtLjAyOSAzMi4yNTcgMCAzMi45NTVjLjAyNy42OTMgNi43MTIuOTk3IDE1LjkyOC43MjRjLjMyLjg2Mi45MzYgMS41OCAxLjczOCAyLjAyN0gxNi4xN3YyLjc0MmgtMS44M2EuODc0Ljg3NCAwIDAgMC0uODc1Ljg3NHYxLjk1NGMwIC40ODMuMzkxLjg3NC44NzQuODc0aDEyLjMxNmMzLjEwMy43MyAzLjQ1IDEuODQzIDUuNzc0IDMuODhjLS4zOCAyLjExMy0uOTQgNC40Mi0xLjM3OCA2LjQxNHYxNi45NzNhMi4wOTIgMi4wOTIgMCAxIDAgNC4xODUgMFY2MS4yMWMtLjA0OC02LjkgMS4wNjYtOS42OSA0LjkwNS0xNS4wMzFsLjk2NS0uNDQ4YzAgNC4xNDYgMi44NjYgNC4zOTUgNi45MDggNS4zMmgtMy4wMzZjLS45MjQgMC0xLjY3NC43NS0xLjY3NCAxLjY3NXYxMGMwIC45MjQuNzUgMS42NzQgMS42NzQgMS42NzRoMTAuMDQ0Yy45MjQgMCAxLjY3NC0uNzUgMS42NzQtMS42NzR2LTEwYzAtLjkyNS0uNzUtMS42NzQtMS42NzQtMS42NzRoLTMuMDMzYzQuMDQxLS45MjggNi45MDUtMS4xNzYgNi45MDUtNS4zMjFsLjk2NS40NDhjNC44NTcgNS4wMjYgNC45MDUgOC40NDcgNC45MDUgMTUuMDN2OC4yMDdhMi4wOTIgMi4wOTIgMCAwIDAgNC4xODUgMFY1Mi40NDRjLS41MTMtMi4xOTEtMS4wNjItNC40ODctMS41OC02Ljc2MmMyLjE5OS0yLjE1NSAzLjEwMS0yLjY0IDUuOTU2LTMuNTMyaDEyLjMzNmEuODc0Ljg3NCAwIDAgMCAuODc0LS44NzR2LTEuOTU0YS44NzQuODc0IDAgMCAwLS44NzQtLjg3NEg4My44M3YtMi43NDJoLTEuNDk2YTMuODUyIDMuODUyIDAgMCAwIDEuNzM4LTIuMDI3YzkuMjE2LjI3MyAxNS45MDEtLjAzMSAxNS45MjgtLjcyNGMuMDI5LS42OTgtNi43MDYtMS41OS0xNS45OTctMi4xMjJhMy44NTIgMy44NTIgMCAwIDAtNi45NDMtLjMwMmMtOS4zMDctLjI4My0xNi4xMDMuMDE4LTE2LjE0Mi43MTZjLS4wMjkuNjkzIDYuNjE1IDEuNTggMTUuODI3IDIuMTEyYTMuODUyIDMuODUyIDAgMCAwIDEuODM5IDIuMzQ3aC0xLjQ5NnYyLjc0MkM2Ny42NTQgMzguNDI2IDYwLjM1MiAzMy42ODUgNTAgMzMuNDljLTEwLjAwMy4yMTItMTguMzggNC45NTgtMjcuMDg4IDQuOTU4di0yLjc0MmgtMS40OTZhMy44NTIgMy44NTIgMCAwIDAgMS44MzktMi4zNDdjOS4yMTItLjUzMiAxNS44NTYtMS40MiAxNS44MjctMi4xMTJjLS4wMzktLjY5OC02LjgzNS0xLTE2LjE0Mi0uNzE2YTMuODUyIDMuODUyIDAgMCAwLTMuNDEtMi4wNHpNNTAgNTMuNTAzYzIuMzQ3IDAgNC4yNzYgMS45MjkgNC4yNzYgNC4yNzZjMCAyLjM0Ny0xLjkyOSA0LjI3Ny00LjI3NiA0LjI3N2MtMi4zNDcgMC00LjI3OC0xLjkzLTQuMjc4LTQuMjc3YzAtMi4zNDcgMS45My00LjI3NiA0LjI3OC00LjI3NnptMCAyLjUxYy0uOTkgMC0xLjc2Ny43NzYtMS43NjcgMS43NjZzLjc3NyAxLjc2NiAxLjc2NyAxLjc2NmMuOTkgMCAxLjc2NS0uNzc2IDEuNzY1LTEuNzY2UzUwLjk5IDU2LjAxMyA1MCA1Ni4wMTN6IiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+;" value="" vertex="1">
-          <mxGeometry height="100" width="100" x="-805" y="715" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="UTM Adapter" vertex="1">
-          <mxGeometry height="60" width="120" x="-440" y="805" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="OpenUTM" vertex="1">
-          <mxGeometry height="60" width="120" x="-250" y="805" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Aerobridge (Fleet Management)" vertex="1">
-          <mxGeometry height="60" width="120" x="-440" y="665" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-28" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-25" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="B1WSd-WoPcGmsDCnIJEw-26" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-590" y="845" as="sourcePoint" />
-            <mxPoint x="-540" y="795" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-29" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-25" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-300" y="855" as="sourcePoint" />
-            <mxPoint x="-380" y="725" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-31" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-680" y="840" as="sourcePoint" />
-            <mxPoint x="-450" y="840" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-32" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="MavProxy" vertex="1">
-          <mxGeometry height="30" width="60" x="-597" y="845" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-35" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Enabled &lt;font style=&quot;&quot;&gt;Services&lt;/font&gt;&lt;/font&gt;&lt;/h1&gt;&lt;p&gt;UTM&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Declaration&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Telemetry&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- GeoZones&amp;nbsp;&lt;/p&gt;&lt;p&gt;Trusted Flight (Aerobridge):&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Permission Artefacts&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Plan Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Logs Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="250" width="180" x="-440" y="875" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-36" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ardupilot&amp;nbsp;&lt;div&gt;SITL&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="-815" y="845" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-37" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;No GCS&lt;/h1&gt;&lt;p&gt;UTM Adapter can use MavProxy to communicate directly with the drone. All flight planning and storate can be done in Aerobrdige&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="180" x="-845" y="605" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-38" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Configured" vertex="1">
-          <mxGeometry height="30" width="90" x="-380" y="750" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-63" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;editableCssRules=.*;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iODAwLjAwMTQ2NDg0Mzc1IiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iLTAuMDAwMDk0NDEzNzU3MzI0MjE4NzUgMCAxMDAuMDAwMTgzMTA1NDY4NzUgMTAwIiBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiBjbGFzcz0iaWNvbmlmeSBpY29uaWZ5LS1naXMiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiPjxwYXRoIGQ9Ik0xOS41MyAyOC40OWEzLjg1MiAzLjg1MiAwIDAgMC0zLjUzMyAyLjM0M0M2LjcwNiAzMS4zNjQtLjAyOSAzMi4yNTcgMCAzMi45NTVjLjAyNy42OTMgNi43MTIuOTk3IDE1LjkyOC43MjRjLjMyLjg2Mi45MzYgMS41OCAxLjczOCAyLjAyN0gxNi4xN3YyLjc0MmgtMS44M2EuODc0Ljg3NCAwIDAgMC0uODc1Ljg3NHYxLjk1NGMwIC40ODMuMzkxLjg3NC44NzQuODc0aDEyLjMxNmMzLjEwMy43MyAzLjQ1IDEuODQzIDUuNzc0IDMuODhjLS4zOCAyLjExMy0uOTQgNC40Mi0xLjM3OCA2LjQxNHYxNi45NzNhMi4wOTIgMi4wOTIgMCAxIDAgNC4xODUgMFY2MS4yMWMtLjA0OC02LjkgMS4wNjYtOS42OSA0LjkwNS0xNS4wMzFsLjk2NS0uNDQ4YzAgNC4xNDYgMi44NjYgNC4zOTUgNi45MDggNS4zMmgtMy4wMzZjLS45MjQgMC0xLjY3NC43NS0xLjY3NCAxLjY3NXYxMGMwIC45MjQuNzUgMS42NzQgMS42NzQgMS42NzRoMTAuMDQ0Yy45MjQgMCAxLjY3NC0uNzUgMS42NzQtMS42NzR2LTEwYzAtLjkyNS0uNzUtMS42NzQtMS42NzQtMS42NzRoLTMuMDMzYzQuMDQxLS45MjggNi45MDUtMS4xNzYgNi45MDUtNS4zMjFsLjk2NS40NDhjNC44NTcgNS4wMjYgNC45MDUgOC40NDcgNC45MDUgMTUuMDN2OC4yMDdhMi4wOTIgMi4wOTIgMCAwIDAgNC4xODUgMFY1Mi40NDRjLS41MTMtMi4xOTEtMS4wNjItNC40ODctMS41OC02Ljc2MmMyLjE5OS0yLjE1NSAzLjEwMS0yLjY0IDUuOTU2LTMuNTMyaDEyLjMzNmEuODc0Ljg3NCAwIDAgMCAuODc0LS44NzR2LTEuOTU0YS44NzQuODc0IDAgMCAwLS44NzQtLjg3NEg4My44M3YtMi43NDJoLTEuNDk2YTMuODUyIDMuODUyIDAgMCAwIDEuNzM4LTIuMDI3YzkuMjE2LjI3MyAxNS45MDEtLjAzMSAxNS45MjgtLjcyNGMuMDI5LS42OTgtNi43MDYtMS41OS0xNS45OTctMi4xMjJhMy44NTIgMy44NTIgMCAwIDAtNi45NDMtLjMwMmMtOS4zMDctLjI4My0xNi4xMDMuMDE4LTE2LjE0Mi43MTZjLS4wMjkuNjkzIDYuNjE1IDEuNTggMTUuODI3IDIuMTEyYTMuODUyIDMuODUyIDAgMCAwIDEuODM5IDIuMzQ3aC0xLjQ5NnYyLjc0MkM2Ny42NTQgMzguNDI2IDYwLjM1MiAzMy42ODUgNTAgMzMuNDljLTEwLjAwMy4yMTItMTguMzggNC45NTgtMjcuMDg4IDQuOTU4di0yLjc0MmgtMS40OTZhMy44NTIgMy44NTIgMCAwIDAgMS44MzktMi4zNDdjOS4yMTItLjUzMiAxNS44NTYtMS40MiAxNS44MjctMi4xMTJjLS4wMzktLjY5OC02LjgzNS0xLTE2LjE0Mi0uNzE2YTMuODUyIDMuODUyIDAgMCAwLTMuNDEtMi4wNHpNNTAgNTMuNTAzYzIuMzQ3IDAgNC4yNzYgMS45MjkgNC4yNzYgNC4yNzZjMCAyLjM0Ny0xLjkyOSA0LjI3Ny00LjI3NiA0LjI3N2MtMi4zNDcgMC00LjI3OC0xLjkzLTQuMjc4LTQuMjc3YzAtMi4zNDcgMS45My00LjI3NiA0LjI3OC00LjI3NnptMCAyLjUxYy0uOTkgMC0xLjc2Ny43NzYtMS43NjcgMS43NjZzLjc3NyAxLjc2NiAxLjc2NyAxLjc2NmMuOTkgMCAxLjc2NS0uNzc2IDEuNzY1LTEuNzY2UzUwLjk5IDU2LjAxMyA1MCA1Ni4wMTN6IiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+;" value="" vertex="1">
-          <mxGeometry height="100" width="100" x="-805" y="1335" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-64" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Herelink 1.1" vertex="1">
-          <mxGeometry height="60" width="120" x="-610" y="1365" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-65" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="UTM Adapter&lt;div&gt;(background service)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="-440" y="1425" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-66" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="OpenUTM" vertex="1">
-          <mxGeometry height="60" width="120" x="-250" y="1425" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-67" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Aerobridge (Fleet Management)" vertex="1">
-          <mxGeometry height="60" width="120" x="-440" y="1285" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-68" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-65" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="B1WSd-WoPcGmsDCnIJEw-66" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-590" y="1465" as="sourcePoint" />
-            <mxPoint x="-540" y="1415" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-69" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-65" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-300" y="1475" as="sourcePoint" />
-            <mxPoint x="-380" y="1345" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-70" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Configured" vertex="1">
-          <mxGeometry height="30" width="90" x="-380" y="1360" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-71" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-690" y="1395" as="sourcePoint" />
-            <mxPoint x="-620" y="1395" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-72" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="MavLink" vertex="1">
-          <mxGeometry height="30" width="60" x="-680" y="1405" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-73" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-65" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <Array as="points">
-              <mxPoint x="-550" y="1455" />
-            </Array>
-            <mxPoint x="-590" y="1465" as="sourcePoint" />
-            <mxPoint x="-550" y="1425" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-74" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;font-size: 8px;&quot;&gt;TBC&lt;/span&gt;" vertex="1">
-          <mxGeometry height="30" width="90" x="-550" y="1455" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-75" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Enabled &lt;font style=&quot;&quot;&gt;Services&lt;/font&gt;&lt;/font&gt;&lt;/h1&gt;&lt;p&gt;UTM&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Declaration&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Telemetry&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- GeoZones&amp;nbsp;&lt;/p&gt;&lt;p&gt;Trusted Flight (Aerobridge):&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Permission Artefacts&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Plan Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Logs Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="250" width="180" x="-440" y="1495" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-76" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ardupilot&amp;nbsp;&lt;div&gt;SITL&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="-815" y="1485" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-77" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Herelink&lt;/h1&gt;&lt;p&gt;This depicts UTM Adapter works with HereLink&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="180" x="-845" y="1240" as="geometry" />
-        </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-78" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;editableCssRules=.*;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iODAwLjAwMTQ2NDg0Mzc1IiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iLTAuMDAwMDk0NDEzNzU3MzI0MjE4NzUgMCAxMDAuMDAwMTgzMTA1NDY4NzUgMTAwIiBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiBjbGFzcz0iaWNvbmlmeSBpY29uaWZ5LS1naXMiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiPjxwYXRoIGQ9Ik0xOS41MyAyOC40OWEzLjg1MiAzLjg1MiAwIDAgMC0zLjUzMyAyLjM0M0M2LjcwNiAzMS4zNjQtLjAyOSAzMi4yNTcgMCAzMi45NTVjLjAyNy42OTMgNi43MTIuOTk3IDE1LjkyOC43MjRjLjMyLjg2Mi45MzYgMS41OCAxLjczOCAyLjAyN0gxNi4xN3YyLjc0MmgtMS44M2EuODc0Ljg3NCAwIDAgMC0uODc1Ljg3NHYxLjk1NGMwIC40ODMuMzkxLjg3NC44NzQuODc0aDEyLjMxNmMzLjEwMy43MyAzLjQ1IDEuODQzIDUuNzc0IDMuODhjLS4zOCAyLjExMy0uOTQgNC40Mi0xLjM3OCA2LjQxNHYxNi45NzNhMi4wOTIgMi4wOTIgMCAxIDAgNC4xODUgMFY2MS4yMWMtLjA0OC02LjkgMS4wNjYtOS42OSA0LjkwNS0xNS4wMzFsLjk2NS0uNDQ4YzAgNC4xNDYgMi44NjYgNC4zOTUgNi45MDggNS4zMmgtMy4wMzZjLS45MjQgMC0xLjY3NC43NS0xLjY3NCAxLjY3NXYxMGMwIC45MjQuNzUgMS42NzQgMS42NzQgMS42NzRoMTAuMDQ0Yy45MjQgMCAxLjY3NC0uNzUgMS42NzQtMS42NzR2LTEwYzAtLjkyNS0uNzUtMS42NzQtMS42NzQtMS42NzRoLTMuMDMzYzQuMDQxLS45MjggNi45MDUtMS4xNzYgNi45MDUtNS4zMjFsLjk2NS40NDhjNC44NTcgNS4wMjYgNC45MDUgOC40NDcgNC45MDUgMTUuMDN2OC4yMDdhMi4wOTIgMi4wOTIgMCAwIDAgNC4xODUgMFY1Mi40NDRjLS41MTMtMi4xOTEtMS4wNjItNC40ODctMS41OC02Ljc2MmMyLjE5OS0yLjE1NSAzLjEwMS0yLjY0IDUuOTU2LTMuNTMyaDEyLjMzNmEuODc0Ljg3NCAwIDAgMCAuODc0LS44NzR2LTEuOTU0YS44NzQuODc0IDAgMCAwLS44NzQtLjg3NEg4My44M3YtMi43NDJoLTEuNDk2YTMuODUyIDMuODUyIDAgMCAwIDEuNzM4LTIuMDI3YzkuMjE2LjI3MyAxNS45MDEtLjAzMSAxNS45MjgtLjcyNGMuMDI5LS42OTgtNi43MDYtMS41OS0xNS45OTctMi4xMjJhMy44NTIgMy44NTIgMCAwIDAtNi45NDMtLjMwMmMtOS4zMDctLjI4My0xNi4xMDMuMDE4LTE2LjE0Mi43MTZjLS4wMjkuNjkzIDYuNjE1IDEuNTggMTUuODI3IDIuMTEyYTMuODUyIDMuODUyIDAgMCAwIDEuODM5IDIuMzQ3aC0xLjQ5NnYyLjc0MkM2Ny42NTQgMzguNDI2IDYwLjM1MiAzMy42ODUgNTAgMzMuNDljLTEwLjAwMy4yMTItMTguMzggNC45NTgtMjcuMDg4IDQuOTU4di0yLjc0MmgtMS40OTZhMy44NTIgMy44NTIgMCAwIDAgMS44MzktMi4zNDdjOS4yMTItLjUzMiAxNS44NTYtMS40MiAxNS44MjctMi4xMTJjLS4wMzktLjY5OC02LjgzNS0xLTE2LjE0Mi0uNzE2YTMuODUyIDMuODUyIDAgMCAwLTMuNDEtMi4wNHpNNTAgNTMuNTAzYzIuMzQ3IDAgNC4yNzYgMS45MjkgNC4yNzYgNC4yNzZjMCAyLjM0Ny0xLjkyOSA0LjI3Ny00LjI3NiA0LjI3N2MtMi4zNDcgMC00LjI3OC0xLjkzLTQuMjc4LTQuMjc3YzAtMi4zNDcgMS45My00LjI3NiA0LjI3OC00LjI3NnptMCAyLjUxYy0uOTkgMC0xLjc2Ny43NzYtMS43NjcgMS43NjZzLjc3NyAxLjc2NiAxLjc2NyAxLjc2NmMuOTkgMCAxLjc2NS0uNzc2IDEuNzY1LTEuNzY2UzUwLjk5IDU2LjAxMyA1MCA1Ni4wMTN6IiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+;" value="" vertex="1">
-          <mxGeometry height="100" width="100" x="-775" y="1940" as="geometry" />
+          <mxGeometry height="100" width="100" x="-775" y="660" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-79" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="QGCS (all platforms)&amp;nbsp;" vertex="1">
-          <mxGeometry height="60" width="120" x="-560" y="1995" as="geometry" />
+          <mxGeometry height="60" width="120" x="-560" y="715" as="geometry" />
         </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-80" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="UTM Adapter&lt;div&gt;(background service)&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="-440" y="1995" as="geometry" />
+        <mxCell id="B1WSd-WoPcGmsDCnIJEw-80" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="UTM Adapter" vertex="1">
+          <mxGeometry height="60" width="120" x="-440" y="715" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-81" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="OpenUTM" vertex="1">
-          <mxGeometry height="60" width="120" x="-250" y="1995" as="geometry" />
+          <mxGeometry height="60" width="120" x="-250" y="715" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-82" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Aerobridge (Fleet Management)" vertex="1">
-          <mxGeometry height="60" width="120" x="-440" y="1855" as="geometry" />
+          <mxGeometry height="60" width="120" x="-440" y="575" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-83" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-80" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="B1WSd-WoPcGmsDCnIJEw-81" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-590" y="2035" as="sourcePoint" />
-            <mxPoint x="-540" y="1985" as="targetPoint" />
+            <mxPoint x="-590" y="755" as="sourcePoint" />
+            <mxPoint x="-540" y="705" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-84" edge="1" parent="1" source="B1WSd-WoPcGmsDCnIJEw-80" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-300" y="2045" as="sourcePoint" />
-            <mxPoint x="-380" y="1915" as="targetPoint" />
+            <mxPoint x="-300" y="765" as="sourcePoint" />
+            <mxPoint x="-380" y="635" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-85" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Configured" vertex="1">
-          <mxGeometry height="30" width="90" x="-380" y="1930" as="geometry" />
+          <mxGeometry height="30" width="90" x="-380" y="650" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-86" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <mxPoint x="-650" y="2025" as="sourcePoint" />
-            <mxPoint x="-580" y="2025" as="targetPoint" />
+            <mxPoint x="-650" y="745" as="sourcePoint" />
+            <mxPoint x="-580" y="745" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-87" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="MavLink" vertex="1">
-          <mxGeometry height="30" width="60" x="-640" y="2035" as="geometry" />
+          <mxGeometry height="30" width="60" x="-640" y="755" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-90" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Enabled &lt;font style=&quot;&quot;&gt;Services&lt;/font&gt;&lt;/font&gt;&lt;/h1&gt;&lt;p&gt;UTM&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Declaration&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Telemetry&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- GeoZones&amp;nbsp;&lt;/p&gt;&lt;p&gt;Trusted Flight (Aerobridge):&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Permission Artefacts&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Plan Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Logs Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="250" width="180" x="-440" y="2065" as="geometry" />
+          <mxGeometry height="250" width="180" x="-440" y="785" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-91" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ardupilot&amp;nbsp;&lt;div&gt;SITL&lt;/div&gt;" vertex="1">
-          <mxGeometry height="60" width="120" x="-785" y="2080" as="geometry" />
+          <mxGeometry height="60" width="120" x="-785" y="800" as="geometry" />
         </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-92" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Custom QGCS&lt;/h1&gt;&lt;p&gt;A custom build of QGCS (maintained by OpenUTM) can be deployed e.g. on Android etc.&amp;nbsp;&lt;/p&gt;" vertex="1">
-          <mxGeometry height="120" width="180" x="-845" y="1810" as="geometry" />
+        <mxCell id="B1WSd-WoPcGmsDCnIJEw-92" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Custom QGCS&lt;/h1&gt;&lt;p&gt;A custom build of QGCS (maintained by OpenUTM) can be deployed e.g. on Android etc. the UI will be in QGCS&lt;/p&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="-845" y="530" as="geometry" />
         </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-94" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Actual Vehicle" vertex="1">
           <mxGeometry height="30" width="60" x="-785" y="190" as="geometry" />
         </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-95" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Actual Vehicle" vertex="1">
-          <mxGeometry height="30" width="60" x="-785" y="795" as="geometry" />
-        </mxCell>
-        <mxCell id="B1WSd-WoPcGmsDCnIJEw-96" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Actual Vehicle" vertex="1">
-          <mxGeometry height="30" width="60" x="-785" y="1435" as="geometry" />
-        </mxCell>
         <mxCell id="B1WSd-WoPcGmsDCnIJEw-97" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Actual Vehicle" vertex="1">
-          <mxGeometry height="30" width="60" x="-755" y="2035" as="geometry" />
+          <mxGeometry height="30" width="60" x="-755" y="755" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-1" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;editableCssRules=.*;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iODAwLjAwMTQ2NDg0Mzc1IiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iLTAuMDAwMDk0NDEzNzU3MzI0MjE4NzUgMCAxMDAuMDAwMTgzMTA1NDY4NzUgMTAwIiBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiBjbGFzcz0iaWNvbmlmeSBpY29uaWZ5LS1naXMiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiPjxwYXRoIGQ9Ik0xOS41MyAyOC40OWEzLjg1MiAzLjg1MiAwIDAgMC0zLjUzMyAyLjM0M0M2LjcwNiAzMS4zNjQtLjAyOSAzMi4yNTcgMCAzMi45NTVjLjAyNy42OTMgNi43MTIuOTk3IDE1LjkyOC43MjRjLjMyLjg2Mi45MzYgMS41OCAxLjczOCAyLjAyN0gxNi4xN3YyLjc0MmgtMS44M2EuODc0Ljg3NCAwIDAgMC0uODc1Ljg3NHYxLjk1NGMwIC40ODMuMzkxLjg3NC44NzQuODc0aDEyLjMxNmMzLjEwMy43MyAzLjQ1IDEuODQzIDUuNzc0IDMuODhjLS4zOCAyLjExMy0uOTQgNC40Mi0xLjM3OCA2LjQxNHYxNi45NzNhMi4wOTIgMi4wOTIgMCAxIDAgNC4xODUgMFY2MS4yMWMtLjA0OC02LjkgMS4wNjYtOS42OSA0LjkwNS0xNS4wMzFsLjk2NS0uNDQ4YzAgNC4xNDYgMi44NjYgNC4zOTUgNi45MDggNS4zMmgtMy4wMzZjLS45MjQgMC0xLjY3NC43NS0xLjY3NCAxLjY3NXYxMGMwIC45MjQuNzUgMS42NzQgMS42NzQgMS42NzRoMTAuMDQ0Yy45MjQgMCAxLjY3NC0uNzUgMS42NzQtMS42NzR2LTEwYzAtLjkyNS0uNzUtMS42NzQtMS42NzQtMS42NzRoLTMuMDMzYzQuMDQxLS45MjggNi45MDUtMS4xNzYgNi45MDUtNS4zMjFsLjk2NS40NDhjNC44NTcgNS4wMjYgNC45MDUgOC40NDcgNC45MDUgMTUuMDN2OC4yMDdhMi4wOTIgMi4wOTIgMCAwIDAgNC4xODUgMFY1Mi40NDRjLS41MTMtMi4xOTEtMS4wNjItNC40ODctMS41OC02Ljc2MmMyLjE5OS0yLjE1NSAzLjEwMS0yLjY0IDUuOTU2LTMuNTMyaDEyLjMzNmEuODc0Ljg3NCAwIDAgMCAuODc0LS44NzR2LTEuOTU0YS44NzQuODc0IDAgMCAwLS44NzQtLjg3NEg4My44M3YtMi43NDJoLTEuNDk2YTMuODUyIDMuODUyIDAgMCAwIDEuNzM4LTIuMDI3YzkuMjE2LjI3MyAxNS45MDEtLjAzMSAxNS45MjgtLjcyNGMuMDI5LS42OTgtNi43MDYtMS41OS0xNS45OTctMi4xMjJhMy44NTIgMy44NTIgMCAwIDAtNi45NDMtLjMwMmMtOS4zMDctLjI4My0xNi4xMDMuMDE4LTE2LjE0Mi43MTZjLS4wMjkuNjkzIDYuNjE1IDEuNTggMTUuODI3IDIuMTEyYTMuODUyIDMuODUyIDAgMCAwIDEuODM5IDIuMzQ3aC0xLjQ5NnYyLjc0MkM2Ny42NTQgMzguNDI2IDYwLjM1MiAzMy42ODUgNTAgMzMuNDljLTEwLjAwMy4yMTItMTguMzggNC45NTgtMjcuMDg4IDQuOTU4di0yLjc0MmgtMS40OTZhMy44NTIgMy44NTIgMCAwIDAgMS44MzktMi4zNDdjOS4yMTItLjUzMiAxNS44NTYtMS40MiAxNS44MjctMi4xMTJjLS4wMzktLjY5OC02LjgzNS0xLTE2LjE0Mi0uNzE2YTMuODUyIDMuODUyIDAgMCAwLTMuNDEtMi4wNHpNNTAgNTMuNTAzYzIuMzQ3IDAgNC4yNzYgMS45MjkgNC4yNzYgNC4yNzZjMCAyLjM0Ny0xLjkyOSA0LjI3Ny00LjI3NiA0LjI3N2MtMi4zNDcgMC00LjI3OC0xLjkzLTQuMjc4LTQuMjc3YzAtMi4zNDcgMS45My00LjI3NiA0LjI3OC00LjI3NnptMCAyLjUxYy0uOTkgMC0xLjc2Ny43NzYtMS43NjcgMS43NjZzLjc3NyAxLjc2NiAxLjc2NyAxLjc2NmMuOTkgMCAxLjc2NS0uNzc2IDEuNzY1LTEuNzY2UzUwLjk5IDU2LjAxMyA1MCA1Ni4wMTN6IiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="-790" y="1170" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="UTM Adapter" vertex="1">
+          <mxGeometry height="60" width="120" x="-425" y="1260" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="OpenUTM" vertex="1">
+          <mxGeometry height="60" width="120" x="-235" y="1260" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Aerobridge (Fleet Management)" vertex="1">
+          <mxGeometry height="60" width="120" x="-425" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-5" edge="1" parent="1" source="qRUIs_xsySw-pLawG3-x-2" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="qRUIs_xsySw-pLawG3-x-3" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-575" y="1300" as="sourcePoint" />
+            <mxPoint x="-525" y="1250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-6" edge="1" parent="1" source="qRUIs_xsySw-pLawG3-x-2" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-285" y="1310" as="sourcePoint" />
+            <mxPoint x="-365" y="1180" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-7" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-665" y="1295" as="sourcePoint" />
+            <mxPoint x="-435" y="1295" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-8" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="MavProxy" vertex="1">
+          <mxGeometry height="30" width="60" x="-582" y="1300" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-9" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Enabled &lt;font style=&quot;&quot;&gt;Services&lt;/font&gt;&lt;/font&gt;&lt;/h1&gt;&lt;p&gt;UTM&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Declaration&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Telemetry&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- GeoZones&amp;nbsp;&lt;/p&gt;&lt;p&gt;Trusted Flight (Aerobridge):&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Permission Artefacts&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Plan Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Logs Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="250" width="180" x="-425" y="1330" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ardupilot&amp;nbsp;&lt;div&gt;SITL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-800" y="1300" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-11" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;No GCS&lt;/h1&gt;&lt;p&gt;UTM Adapter can use MavProxy to communicate directly with the drone. All flight planning and storage can be done in Aerobridge and UI will be in UTM Adapter&lt;/p&gt;" vertex="1">
+          <mxGeometry height="140" width="180" x="-840" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Configured" vertex="1">
+          <mxGeometry height="30" width="90" x="-365" y="1205" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-13" parent="1" style="shape=image;verticalLabelPosition=bottom;labelBackgroundColor=default;verticalAlign=top;aspect=fixed;imageAspect=0;editableCssRules=.*;image=data:image/svg+xml,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iODAwLjAwMTQ2NDg0Mzc1IiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iLTAuMDAwMDk0NDEzNzU3MzI0MjE4NzUgMCAxMDAuMDAwMTgzMTA1NDY4NzUgMTAwIiBhcmlhLWhpZGRlbj0idHJ1ZSIgcm9sZT0iaW1nIiBjbGFzcz0iaWNvbmlmeSBpY29uaWZ5LS1naXMiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIG1lZXQiPjxwYXRoIGQ9Ik0xOS41MyAyOC40OWEzLjg1MiAzLjg1MiAwIDAgMC0zLjUzMyAyLjM0M0M2LjcwNiAzMS4zNjQtLjAyOSAzMi4yNTcgMCAzMi45NTVjLjAyNy42OTMgNi43MTIuOTk3IDE1LjkyOC43MjRjLjMyLjg2Mi45MzYgMS41OCAxLjczOCAyLjAyN0gxNi4xN3YyLjc0MmgtMS44M2EuODc0Ljg3NCAwIDAgMC0uODc1Ljg3NHYxLjk1NGMwIC40ODMuMzkxLjg3NC44NzQuODc0aDEyLjMxNmMzLjEwMy43MyAzLjQ1IDEuODQzIDUuNzc0IDMuODhjLS4zOCAyLjExMy0uOTQgNC40Mi0xLjM3OCA2LjQxNHYxNi45NzNhMi4wOTIgMi4wOTIgMCAxIDAgNC4xODUgMFY2MS4yMWMtLjA0OC02LjkgMS4wNjYtOS42OSA0LjkwNS0xNS4wMzFsLjk2NS0uNDQ4YzAgNC4xNDYgMi44NjYgNC4zOTUgNi45MDggNS4zMmgtMy4wMzZjLS45MjQgMC0xLjY3NC43NS0xLjY3NCAxLjY3NXYxMGMwIC45MjQuNzUgMS42NzQgMS42NzQgMS42NzRoMTAuMDQ0Yy45MjQgMCAxLjY3NC0uNzUgMS42NzQtMS42NzR2LTEwYzAtLjkyNS0uNzUtMS42NzQtMS42NzQtMS42NzRoLTMuMDMzYzQuMDQxLS45MjggNi45MDUtMS4xNzYgNi45MDUtNS4zMjFsLjk2NS40NDhjNC44NTcgNS4wMjYgNC45MDUgOC40NDcgNC45MDUgMTUuMDN2OC4yMDdhMi4wOTIgMi4wOTIgMCAwIDAgNC4xODUgMFY1Mi40NDRjLS41MTMtMi4xOTEtMS4wNjItNC40ODctMS41OC02Ljc2MmMyLjE5OS0yLjE1NSAzLjEwMS0yLjY0IDUuOTU2LTMuNTMyaDEyLjMzNmEuODc0Ljg3NCAwIDAgMCAuODc0LS44NzR2LTEuOTU0YS44NzQuODc0IDAgMCAwLS44NzQtLjg3NEg4My44M3YtMi43NDJoLTEuNDk2YTMuODUyIDMuODUyIDAgMCAwIDEuNzM4LTIuMDI3YzkuMjE2LjI3MyAxNS45MDEtLjAzMSAxNS45MjgtLjcyNGMuMDI5LS42OTgtNi43MDYtMS41OS0xNS45OTctMi4xMjJhMy44NTIgMy44NTIgMCAwIDAtNi45NDMtLjMwMmMtOS4zMDctLjI4My0xNi4xMDMuMDE4LTE2LjE0Mi43MTZjLS4wMjkuNjkzIDYuNjE1IDEuNTggMTUuODI3IDIuMTEyYTMuODUyIDMuODUyIDAgMCAwIDEuODM5IDIuMzQ3aC0xLjQ5NnYyLjc0MkM2Ny42NTQgMzguNDI2IDYwLjM1MiAzMy42ODUgNTAgMzMuNDljLTEwLjAwMy4yMTItMTguMzggNC45NTgtMjcuMDg4IDQuOTU4di0yLjc0MmgtMS40OTZhMy44NTIgMy44NTIgMCAwIDAgMS44MzktMi4zNDdjOS4yMTItLjUzMiAxNS44NTYtMS40MiAxNS44MjctMi4xMTJjLS4wMzktLjY5OC02LjgzNS0xLTE2LjE0Mi0uNzE2YTMuODUyIDMuODUyIDAgMCAwLTMuNDEtMi4wNHpNNTAgNTMuNTAzYzIuMzQ3IDAgNC4yNzYgMS45MjkgNC4yNzYgNC4yNzZjMCAyLjM0Ny0xLjkyOSA0LjI3Ny00LjI3NiA0LjI3N2MtMi4zNDcgMC00LjI3OC0xLjkzLTQuMjc4LTQuMjc3YzAtMi4zNDcgMS45My00LjI3NiA0LjI3OC00LjI3NnptMCAyLjUxYy0uOTkgMC0xLjc2Ny43NzYtMS43NjcgMS43NjZzLjc3NyAxLjc2NiAxLjc2NyAxLjc2NmMuOTkgMCAxLjc2NS0uNzc2IDEuNzY1LTEuNzY2UzUwLjk5IDU2LjAxMyA1MCA1Ni4wMTN6IiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+;" value="" vertex="1">
+          <mxGeometry height="100" width="100" x="-790" y="1790" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Herelink 1.1" vertex="1">
+          <mxGeometry height="60" width="120" x="-595" y="1820" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="UTM Adapter" vertex="1">
+          <mxGeometry height="60" width="120" x="-425" y="1880" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="OpenUTM" vertex="1">
+          <mxGeometry height="60" width="120" x="-235" y="1880" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Aerobridge (Fleet Management)" vertex="1">
+          <mxGeometry height="60" width="120" x="-425" y="1740" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-18" edge="1" parent="1" source="qRUIs_xsySw-pLawG3-x-15" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="qRUIs_xsySw-pLawG3-x-16" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-575" y="1920" as="sourcePoint" />
+            <mxPoint x="-525" y="1870" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-21" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-675" y="1850" as="sourcePoint" />
+            <mxPoint x="-605" y="1850" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-22" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="MavLink" vertex="1">
+          <mxGeometry height="30" width="60" x="-665" y="1860" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-23" edge="1" parent="1" source="qRUIs_xsySw-pLawG3-x-15" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <Array as="points">
+              <mxPoint x="-535" y="1910" />
+            </Array>
+            <mxPoint x="-575" y="1920" as="sourcePoint" />
+            <mxPoint x="-535" y="1880" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-24" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;font-size: 8px;&quot;&gt;TBC&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="90" x="-535" y="1910" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-25" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;&lt;font style=&quot;font-size: 16px;&quot;&gt;Enabled &lt;font style=&quot;&quot;&gt;Services&lt;/font&gt;&lt;/font&gt;&lt;/h1&gt;&lt;p&gt;UTM&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Declaration&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Telemetry&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- GeoZones&amp;nbsp;&lt;/p&gt;&lt;p&gt;Trusted Flight (Aerobridge):&amp;nbsp;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Permission Artefacts&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Plan Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;- Flight Logs Storage&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;" vertex="1">
+          <mxGeometry height="250" width="180" x="-425" y="1950" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ardupilot&amp;nbsp;&lt;div&gt;SITL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-800" y="1940" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-27" parent="1" style="text;html=1;whiteSpace=wrap;overflow=hidden;rounded=0;" value="&lt;h1 style=&quot;margin-top: 0px;&quot;&gt;Herelink&lt;/h1&gt;&lt;p&gt;This depicts UTM Adapter works with Herelink, UI will be Herelink (Android QGCS)&lt;/p&gt;" vertex="1">
+          <mxGeometry height="120" width="180" x="-830" y="1695" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-28" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Actual Vehicle" vertex="1">
+          <mxGeometry height="30" width="60" x="-770" y="1250" as="geometry" />
+        </mxCell>
+        <mxCell id="qRUIs_xsySw-pLawG3-x-29" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Actual Vehicle" vertex="1">
+          <mxGeometry height="30" width="60" x="-770" y="1890" as="geometry" />
+        </mxCell>
+        <mxCell id="lOmJ7L2LmJmqo32J-a9L-1" edge="1" parent="1" style="endArrow=classic;startArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;dashed=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="-360" y="1880" as="sourcePoint" />
+            <mxPoint x="-360" y="1800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lOmJ7L2LmJmqo32J-a9L-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="If configured" vertex="1">
+          <mxGeometry height="30" width="90" x="-360" y="1825" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
