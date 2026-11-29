@@ -23,11 +23,14 @@ func (s *Service) vehicleWrite(system byte, m message.Message) error {
 }
 func (s *Service) requestController(ctx context.Context, system byte) error {
 	requested := time.Now()
-	if err := s.vehicleWrite(system, &common.MessageCommandLong{TargetSystem: system, TargetComponent: 1, Command: common.MAV_CMD_REQUEST_MESSAGE, Param1: 148}); err != nil {
+	command := &common.MessageCommandLong{TargetSystem: system, TargetComponent: 1, Command: common.MAV_CMD_REQUEST_MESSAGE, Param1: 148}
+	if err := s.vehicleWrite(system, command); err != nil {
 		return err
 	}
 	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()
+	retry := time.NewTicker(500 * time.Millisecond)
+	defer retry.Stop()
 	for {
 		s.mu.Lock()
 		v := s.vehicles[system]
@@ -38,6 +41,10 @@ func (s *Service) requestController(ctx context.Context, system byte) error {
 		select {
 		case <-ctx.Done():
 			return fmt.Errorf("vehicle identification timed out: %w", ctx.Err())
+		case <-retry.C:
+			if err := s.vehicleWrite(system, command); err != nil {
+				return err
+			}
 		case <-ticker.C:
 		}
 	}
