@@ -10,6 +10,8 @@ Digital Airspace Connector (`utm-adapter`) links MAVLink telemetry from QGroundC
 
 ![Connector Overview showing a simulated vehicle and Flight Blender connection status](docs/screenshots/overview.png)
 
+The screenshot uses synthetic MAVLink telemetry and a local Flight Blender test endpoint.
+
 ## Where it fits
 
 The ground station controls the aircraft and forwards telemetry to the connector. Flight Blender handles declarations, live delivery and restrictions. Optional fleet workflows use Aerobridge. The diagram shows the integration with open-source ground stations.
@@ -27,3 +29,5 @@ The ground station controls the aircraft and forwards telemetry to the connector
 | [Aerobridge Trusted Flight](docs/TRUSTED_FLIGHT.md) | Fleet setup, firmware contract and validation |
 | [Compatibility](COMPATIBILITY.md) | Package targets and tested integrations |
 | [Architecture](docs/ARCHITECTURE.md) and [development](DEVELOPING.md) | System design, builds, tests and release CI |
+
+Licensed under [Apache 2.0](LICENSE).

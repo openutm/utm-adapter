@@ -168,6 +168,4 @@ If you need help, [open an issue](https://github.com/openutm/utm-adapter/issues)
 
 For source builds, development setup, architecture, and testing, see the separate [developer guide](../DEVELOPING.md).
 
-Licensed under [Apache 2.0](LICENSE).
-
 See the [shared Go/DJI session archive contract](SESSION_ARCHIVE.md) for schema version 2, completion receipts, compatibility and the cross-client integration harness.
