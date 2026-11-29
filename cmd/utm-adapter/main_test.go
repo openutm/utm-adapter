@@ -32,6 +32,7 @@ func TestHeadlessPreflight(t *testing.T) {
 		{"both links fail", false, false, exitMAVLink | exitUTM},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			ready := make(chan struct{}, 1)
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != http.MethodGet {
 					t.Errorf("preflight sent %s %s", r.Method, r.URL.Path)
@@ -39,6 +40,10 @@ func TestHeadlessPreflight(t *testing.T) {
 					return
 				}
 				if r.URL.Path == "/ping" {
+					select {
+					case ready <- struct{}{}:
+					default:
+					}
 					fmt.Fprint(w, "ok")
 				} else if !tc.authorized || r.Header.Get("Authorization") != "Bearer test-token" {
 					http.Error(w, "denied", http.StatusUnauthorized)
@@ -49,7 +54,16 @@ func TestHeadlessPreflight(t *testing.T) {
 			defer server.Close()
 
 			address := availableUDPAddress(t)
+			config := writeConfig(t, server.URL, address)
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			var output bytes.Buffer
+			exit := make(chan int, 1)
+			go func() {
+				exit <- run(ctx, []string{"--config", config, "--check", "--timeout", "2s", "--log-format", "json"}, &output)
+			}()
 			if tc.telemetry {
+				onListenerReady(t, ready, exit, &output)
 				node := &gomavlib.Node{
 					Endpoints: []gomavlib.EndpointConf{gomavlib.EndpointUDPClient{Address: address}},
 					Dialect:   ardupilotmega.Dialect, OutVersion: gomavlib.V2, OutSystemID: 1,
@@ -66,9 +80,7 @@ func TestHeadlessPreflight(t *testing.T) {
 				}()
 				defer func() { node.Close(); <-drained }()
 			}
-			config := writeConfig(t, server.URL, address)
-			var output bytes.Buffer
-			code := run(t.Context(), []string{"--config", config, "--check", "--timeout", "2s", "--log-format", "json"}, &output)
+			code := <-exit
 			if code != tc.code || !strings.Contains(output.String(), `"msg":"connection status"`) || strings.Contains(output.String(), "test-token") {
 				t.Fatalf("exit %d (want %d), output %s", code, tc.code, output.String())
 			}
@@ -82,7 +94,14 @@ func TestHeadlessPreflight(t *testing.T) {
 func TestHeadlessDeliversTelemetry(t *testing.T) {
 	t.Setenv("UTM_ADAPTER_TOKEN", "test-token")
 	delivered := make(chan struct{}, 1)
+	ready := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/ping" {
+			select {
+			case ready <- struct{}{}:
+			default:
+			}
+		}
 		if r.Method == http.MethodPut && r.URL.Path == "/flight_stream/set_telemetry" && r.Header.Get("Authorization") == "Bearer test-token" {
 			select {
 			case delivered <- struct{}{}:
@@ -99,6 +118,7 @@ func TestHeadlessDeliversTelemetry(t *testing.T) {
 	var output bytes.Buffer
 	exit := make(chan int, 1)
 	go func() { exit <- run(ctx, []string{"--config", path}, &output) }()
+	onListenerReady(t, ready, exit, &output)
 
 	node := &gomavlib.Node{
 		Endpoints: []gomavlib.EndpointConf{gomavlib.EndpointUDPClient{Address: address}},
@@ -138,6 +158,19 @@ func TestHeadlessDeliversTelemetry(t *testing.T) {
 			<-exit
 			t.Fatalf("no telemetry reached Flight Blender: %s", output.String())
 		}
+	}
+}
+
+// A connected UDP client can receive an ICMP port-unreachable response and
+// back off if it sends before the listener is bound.
+func onListenerReady(t *testing.T, ready <-chan struct{}, exit <-chan int, output *bytes.Buffer) {
+	t.Helper()
+	select {
+	case <-ready:
+	case code := <-exit:
+		t.Fatalf("premature exit %d: %s", code, output.String())
+	case <-time.After(10 * time.Second):
+		t.Fatal("adapter never started its Flight Blender check")
 	}
 }
 
