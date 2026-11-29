@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: 1.26.x
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -163,7 +163,12 @@ jobs:
       - name: Verify checksums and assemble integration sources
         run: |
           cd release
-          sha256sum --check ./*.sha256
+          for asset in utm-adapter-macos-universal.zip utm-adapter-windows-amd64.zip \
+            utm-adapter-windows-amd64-installer.exe utm-adapter-linux-amd64.tar.gz utm-adapter-linux-amd64.AppImage; do
+            test -s "$asset"
+            test -s "$asset.sha256"
+          done
+          sha256sum --check --strict ./*.sha256
           cp ../COMPATIBILITY.md release-notes.md
           tar -czf utm-adapter-gcs-integrations.tar.gz -C .. integrations scripts/prepare-qgc.py build/gcs-versions.json
           sha256sum utm-adapter-gcs-integrations.tar.gz > utm-adapter-gcs-integrations.tar.gz.sha256
@@ -174,5 +179,30 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           cd release
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Digital Airspace Connector $RELEASE_TAG" --notes-file release-notes.md ./*.zip ./*.tar.gz ./*.exe ./*.AppImage ./*.dmg ./*.build.json ./*.sha256
-          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          assets=(./*.zip ./*.tar.gz ./*.exe ./*.AppImage ./*.dmg ./*.build.json ./*.sha256)
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            published=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+              --jq '.assets[] | [.name, .digest] | @tsv')
+            missing=()
+            for asset in "${assets[@]}"; do
+              name=${asset#./}
+              checksum=$(sha256sum "$asset")
+              if grep -Fxq "$name"$'\t'"sha256:${checksum%% *}" <<< "$published"; then
+                continue
+              fi
+              if cut -f1 <<< "$published" | grep -Fxq "$name"; then
+                echo "::error::Existing release asset differs: $name"
+                exit 1
+              fi
+              missing+=("$asset")
+            done
+            if (( ${#missing[@]} )); then
+              gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${missing[@]}"
+            fi
+            if [[ $(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
+              gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            fi
+          else
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Digital Airspace Connector $RELEASE_TAG" --notes-file release-notes.md "${assets[@]}"
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          fi

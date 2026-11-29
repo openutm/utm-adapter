@@ -26,23 +26,7 @@ Monitoring, local session recording, live delivery and archive synchronization a
 
 ## Get the app
 
-Download tagged builds from [GitHub Releases](https://github.com/openutm/utm-adapter/releases), or a preview build from a successful run of the [Desktop binaries workflow](https://github.com/openutm/utm-adapter/actions/workflows/desktop.yml). Open the run, scroll to **Artifacts**, and select the download for your computer. Downloading requires a GitHub account. Each artifact contains an application archive and a SHA-256 checksum file.
-
-| Your computer | Artifact | How to open it |
-| --- | --- | --- |
-| macOS, Apple Silicon or Intel | `utm-adapter-macos-universal` | Extract the archive and open `utm-adapter.app`. You can move it to Applications. |
-| Windows, x64 | `utm-adapter-windows-amd64` | Extract the archive and run `utm-adapter.exe`. Microsoft Edge WebView2 Runtime is required. |
-| Linux, x64 | `utm-adapter-linux-amd64` | Extract the archive, make `utm-adapter` executable if necessary, and launch it from your desktop session. |
-
-Windows releases include an NSIS installer with WebView2 bootstrapping; Linux releases include an AppImage. Builds are not publisher-signed. The macOS app is ad-hoc signed and is not notarized, so macOS may require approval in **System Settings → Privacy & Security** before opening it.
-
-The Linux executable is built on Ubuntu 24.04 and requires compatible GTK4 and WebKitGTK 6.0 libraries, a desktop session, a tray host, and a running Secret Service provider for credential storage. On Ubuntu 24.04, install the runtime libraries with:
-
-```sh
-sudo apt-get install libgtk-4-1 libwebkitgtk-6.0-4
-```
-
-If no artifact is available, ask your project administrator for a preview build.
+See the [installation guide](docs/INSTALLATION.md) to choose, download and verify a package for your computer.
 
 ## Before you connect
 
