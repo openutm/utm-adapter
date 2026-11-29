@@ -45,8 +45,8 @@ jobs:
         run: node scripts/check-version.mjs
       - name: Backend tests and vet
         run: |
-          go test -race ./internal/...
-          go vet ./internal/...
+          go test -race ./internal/... ./cmd/utm-adapter
+          go vet ./internal/... ./cmd/utm-adapter
       - name: Compile generated Mission Planner plugin against release 1.3.83
         if: runner.os == 'Windows'
         shell: pwsh

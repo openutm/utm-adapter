@@ -14,6 +14,7 @@ The connector runs on your computer and keeps working in the system tray when yo
 | --- | --- |
 | This page | Installation, first connection, and everyday controls. |
 | [Herelink 1.1](docs/HERELINK.md) | Companion-computer telemetry setup and pilot qualification. |
+| [Headless mode](docs/HEADLESS.md) | Run the connector as a command-line service or CI preflight. |
 | [Trusted Flight](docs/TRUSTED_FLIGHT.md) | Aerobridge PRO setup, plan workflows, firmware contract and outstanding integration requirements. |
 | [Configuration reference](docs/CONFIGURATION.md) | Every option, default, identifier, credential and environment setting. |
 | [Operations and recovery](docs/OPERATIONS.md) | Workflow choices, pre/post-flight checks, offline behavior, maps, backups and troubleshooting. |
