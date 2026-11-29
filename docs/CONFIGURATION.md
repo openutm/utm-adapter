@@ -1,6 +1,6 @@
 # Configuration reference
 
-Use **Connection settings → Save & connect** to apply changes. Saving restarts connections and resets live counters, but preserves sessions and queued archives. See the [user guide](../README.md) for installation and the [operations guide](OPERATIONS.md) for workflows and recovery.
+Use **Connection settings → Save & connect** to apply changes. Saving restarts connections and resets live counters, but preserves sessions and queued archives. See the [user guide](QUICKSTART.md) for installation and the [operations guide](OPERATIONS.md) for workflows and recovery.
 
 ## Connection settings
 
@@ -86,7 +86,7 @@ Assignments are fixed once recording starts. End the session and create another 
 
 ## Files and environment
 
-The default directory is `OpenUTM/utm-adapter` under the OS user configuration directory. See [platform paths](../README.md#settings-credentials-and-undoing-setup).
+The default directory is `OpenUTM/utm-adapter` under the OS user configuration directory. See [platform paths](QUICKSTART.md#settings-credentials-and-undoing-setup).
 
 | Location | Contents |
 | --- | --- |
