@@ -208,7 +208,7 @@ Changed existing files are backed up with `.utm-adapter-backup-<timestamp>`. Dis
 gh workflow run desktop.yml --ref <source-branch>
 ```
 
-GitHub exposes manual dispatch once the workflow is present on the default branch. The binary workflow tests the backend, builds the app, checks the frontend, and uploads macOS universal, Windows amd64, and Linux amd64 archives with SHA-256 checksums. Preview artifacts are retained for 30 days. Matching `vX.Y.Z` tags publish verified archives, Windows NSIS installers, Linux AppImages, integration sources, checksums and the compatibility matrix as a GitHub Release.
+GitHub exposes manual dispatch once the workflow is present on the default branch. The binary workflow tests the backend, builds the app, checks the frontend, and uploads macOS universal, Windows amd64, and Linux amd64 archives with SHA-256 checksums. Preview artifacts are retained for 30 days. Push a `vX.Y.Z` tag matching the repository version metadata to publish verified desktop archives, the Windows NSIS installer, the Linux AppImage and their checksums on [GitHub Releases](https://github.com/openutm/utm-adapter/releases). GCS builds run independently and append their packages, integration sources and checksums to the same release after their checks pass. A failed GCS job can be rerun without rebuilding the desktop downloads.
 
 Linux CI installs native dependencies through [build/ci/install-linux-deps.sh](build/ci/install-linux-deps.sh), using Ubuntu's official HTTPS repositories. Package downloads are cached, indexes refresh each run, and cache keys rotate weekly or when the script changes.
 

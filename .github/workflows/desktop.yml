@@ -169,9 +169,8 @@ jobs:
           retention-days: 30
 
   release:
-    name: Verify release downloads
-    if: (inputs.packages == '' || inputs.packages == 'all') && (inputs.gcs-target == '' || inputs.gcs-target == 'all')
-    needs: [build, gcs]
+    name: Publish desktop downloads
+    needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -179,10 +178,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: utm-adapter-*
+          pattern: utm-adapter-{macos-universal,windows-amd64,linux-amd64}
           merge-multiple: true
           path: release
-      - name: Verify checksums and assemble integration sources
+      - name: Verify desktop downloads
         run: |
           cd release
           for asset in utm-adapter-macos-universal.zip utm-adapter-windows-amd64.zip \
@@ -190,41 +189,36 @@ jobs:
             test -s "$asset"
             test -s "$asset.sha256"
           done
-          sha256sum --check --strict ./*.sha256
-          cp ../COMPATIBILITY.md release-notes.md
-          git -C .. archive --format=tar.gz -o "$PWD/utm-adapter-gcs-integrations.tar.gz" HEAD integrations scripts/prepare-qgc.py build/gcs-versions.json
-          sha256sum utm-adapter-gcs-integrations.tar.gz > utm-adapter-gcs-integrations.tar.gz.sha256
+          sha256sum --check --strict -- *.sha256
       - name: Publish verified downloads
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
+        run: bash scripts/publish-release-assets.sh desktop release
+
+  release-gcs:
+    name: Attach GCS downloads
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [gcs, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: utm-adapter-gcs-*
+          merge-multiple: true
+          path: release
+      - name: Assemble and verify GCS downloads
         run: |
+          git archive --format=tar.gz -o release/utm-adapter-gcs-integrations.tar.gz HEAD integrations scripts/prepare-qgc.py build/gcs-versions.json
           cd release
-          assets=(./*.zip ./*.tar.gz ./*.exe ./*.AppImage ./*.dmg ./*.build.json ./*.sha256)
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            published=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets \
-              --jq '.assets[] | [.name, .digest] | @tsv')
-            missing=()
-            for asset in "${assets[@]}"; do
-              name=${asset#./}
-              checksum=$(sha256sum "$asset")
-              if grep -Fxq "$name"$'\t'"sha256:${checksum%% *}" <<< "$published"; then
-                continue
-              fi
-              if cut -f1 <<< "$published" | grep -Fxq "$name"; then
-                echo "::error::Existing release asset differs: $name"
-                exit 1
-              fi
-              missing+=("$asset")
-            done
-            if (( ${#missing[@]} )); then
-              gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${missing[@]}"
-            fi
-            if [[ $(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
-              gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
-            fi
-          else
-            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Digital Airspace Connector $RELEASE_TAG" --notes-file release-notes.md "${assets[@]}"
-            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
-          fi
+          sha256sum utm-adapter-gcs-integrations.tar.gz > utm-adapter-gcs-integrations.tar.gz.sha256
+          sha256sum --check --strict -- *.sha256
+      - name: Attach verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bash scripts/publish-release-assets.sh gcs release
