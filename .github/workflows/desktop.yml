@@ -40,7 +40,7 @@ jobs:
       actions: read
 
   build:
-    if: inputs.packages == '' || inputs.packages == 'all' || inputs.packages == 'adapter'
+    if: inputs.adapter-source-tag != '' || inputs.packages == '' || inputs.packages == 'all' || inputs.packages == 'adapter'
     name: ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -192,7 +192,7 @@ jobs:
           done
           sha256sum --check --strict ./*.sha256
           cp ../COMPATIBILITY.md release-notes.md
-          tar -czf utm-adapter-gcs-integrations.tar.gz -C .. integrations scripts/prepare-qgc.py build/gcs-versions.json
+          git -C .. archive --format=tar.gz -o "$PWD/utm-adapter-gcs-integrations.tar.gz" HEAD integrations scripts/prepare-qgc.py build/gcs-versions.json
           sha256sum utm-adapter-gcs-integrations.tar.gz > utm-adapter-gcs-integrations.tar.gz.sha256
       - name: Publish verified downloads
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
