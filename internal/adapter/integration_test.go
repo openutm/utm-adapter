@@ -273,11 +273,19 @@ func TestFlightBlenderSessionContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	payload, err := r.archive(batch)
+	if err != nil {
+		t.Fatal(err)
+	}
 	b := NewBlender(c)
 	ctx := context.Background()
 	route := "/adapter_ops/sessions/" + session.ID
 	for i := 0; i < 2; i++ {
-		if _, err = b.request(ctx, "PUT", route, batch, true); err != nil {
+		receipt, err := b.request(ctx, "PUT", route, payload, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = validateArchiveReceipt(receipt, payload); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -285,11 +293,11 @@ func TestFlightBlenderSessionContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got SessionBatch
+	var got archiveBatch
 	if err = json.Unmarshal(raw, &got); err != nil {
 		t.Fatal(err)
 	}
-	if len(got.Samples) != 1 || got.Session.EndedAt == nil || got.Session.Assignment.Pilot != batch.Session.Assignment.Pilot || *got.Samples[0].Vehicle.Speed != 2.1 {
+	if len(got.Samples) != 1 || got.Session.EndedAt == nil || got.Session.Assignment.Pilot != payload.Session.Assignment.Pilot || got.Samples[0].SourceData.Speed == nil || *got.Samples[0].SourceData.Speed != 2.1 {
 		t.Fatalf("round trip failed: %s", raw)
 	}
 	if err = r.ack(batch, "blender"); err != nil {
