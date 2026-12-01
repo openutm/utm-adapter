@@ -73,6 +73,7 @@ type Snapshot struct {
 	Now            time.Time       `json:"now"`
 }
 type Service struct {
+	probeOnly       bool
 	trusted         *trustedModule
 	vehicleChannels map[byte]*gomavlib.Channel
 	ftpReplies      chan [251]byte
@@ -95,11 +96,19 @@ type Service struct {
 }
 
 func NewService(path string) (*Service, error) {
-	c, e := LoadConfig(path)
-	if e != nil {
-		return nil, e
+	c, err := LoadConfig(path)
+	if err != nil {
+		return nil, err
 	}
-	s := &Service{config: c, path: path, vehicles: map[byte]Vehicle{}}
+	return newService(path, c, false, false)
+}
+
+func newService(path string, c Config, headless, probeOnly bool) (*Service, error) {
+	s := &Service{config: c, path: path, probeOnly: probeOnly, vehicles: map[byte]Vehicle{}}
+	s.resetLinks()
+	if probeOnly {
+		return s, nil
+	}
 	tc, err := loadTrustedConfig(trustedConfigPath(path))
 	configErr := err
 	if err != nil {
@@ -124,16 +133,19 @@ func NewService(path string) (*Service, error) {
 		s.trusted.status = TrustedStatus{Detail: configErr.Error(), Server: linkResult(configErr, "")}
 	}
 	s.state.Events = []Activity{}
-	s.state.GCS = Discover()
-	if raw, e := keyring.Get("org.openutm.adapter", path); e == nil {
-		var secrets struct{ Token, ClientSecret, AerobridgeToken string }
-		if json.Unmarshal([]byte(raw), &secrets) == nil {
-			s.config.Token = secrets.Token
-			s.config.ClientSecret = secrets.ClientSecret
-			s.config.AerobridgeToken = secrets.AerobridgeToken
+	if !headless {
+		s.state.GCS = Discover()
+		if raw, e := keyring.Get("org.openutm.adapter", path); e == nil {
+			var secrets struct{ Token, ClientSecret, AerobridgeToken string }
+			if json.Unmarshal([]byte(raw), &secrets) == nil {
+				s.config.Token = secrets.Token
+				s.config.ClientSecret = secrets.ClientSecret
+				s.config.AerobridgeToken = secrets.AerobridgeToken
+			}
 		}
+	} else if configErr != nil {
+		return nil, fmt.Errorf("load Trusted Flight configuration: %w", configErr)
 	}
-	s.resetLinks()
 	if err := s.ensureRecords(); err != nil {
 		return nil, err
 	}
@@ -283,8 +295,10 @@ func (s *Service) stop() {
 	s.mu.Unlock()
 }
 func (s *Service) start() error {
-	if err := s.ensureRecords(); err != nil {
-		return err
+	if !s.probeOnly {
+		if err := s.ensureRecords(); err != nil {
+			return err
+		}
 	}
 	s.mu.Lock()
 	c := s.config
@@ -306,22 +320,23 @@ func (s *Service) start() error {
 		s.mu.Lock()
 		s.state.Telemetry = Link{State: "error", Detail: e.Error()}
 		s.mu.Unlock()
-		return e
+		return fmt.Errorf("open MAVLink %s connection: %w", c.Transport, e)
 	}
-	bridge, err := s.startBridge(c.BridgeAddress)
-	if err != nil {
-		node.Close()
-		return err
+	if !s.probeOnly {
+		bridge, err := s.startBridge(c.BridgeAddress)
+		if err != nil {
+			node.Close()
+			return fmt.Errorf("start local GCS bridge: %w", err)
+		}
+		s.mu.Lock()
+		s.bridge = bridge
+		s.mu.Unlock()
 	}
-	s.mu.Lock()
-	s.bridge = bridge
-	s.mu.Unlock()
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel
 	s.mu.Lock()
 	s.node = node
 	s.mu.Unlock()
-	s.done = make(chan struct{})
 	s.frameDone = make(chan struct{})
 	s.mu.Lock()
 	s.state.Running = true
@@ -341,7 +356,15 @@ func (s *Service) start() error {
 			s.consume(ev)
 		}
 	}()
-	go s.run(ctx, c, s.done)
+	s.done = make(chan struct{})
+	if s.probeOnly {
+		go func() {
+			defer close(s.done)
+			s.checkBlender(ctx, NewBlender(c))
+		}()
+	} else {
+		go s.run(ctx, c, s.done)
+	}
 	return nil
 }
 func f64(v float64) *float64 { return &v }
@@ -482,12 +505,8 @@ func (s *Service) run(ctx context.Context, c Config, done chan struct{}) {
 			return
 		}
 		if checks%10 == 0 {
+			s.checkBlender(ctx, b)
 			found := configureGCS(c, Discover())
-			health := b.Health(ctx)
-			var access error
-			if health == nil {
-				access = b.CheckAccess(ctx)
-			}
 			s.mu.Lock()
 			for i := range found {
 				g := &found[i]
@@ -501,12 +520,6 @@ func (s *Service) run(ctx context.Context, c Config, done chan struct{}) {
 				}
 			}
 			s.state.GCS = found
-			s.state.Blender = linkResult(health, "Flight Blender is reachable")
-			if health == nil {
-				s.state.Access = linkResult(access, "Flight Blender API access verified")
-			} else {
-				s.state.Access = Link{State: "waiting", Detail: "Waiting for Flight Blender"}
-			}
 			s.mu.Unlock()
 		}
 		s.publishSessions(ctx, b, c)
@@ -514,23 +527,20 @@ func (s *Service) run(ctx context.Context, c Config, done chan struct{}) {
 			s.mu.Lock()
 			v, ok := s.vehicles[byte(c.SystemID)]
 			s.mu.Unlock()
-			var err error
 			if !ok || time.Since(v.GPSAt) > 5*time.Second || time.Since(v.HeartbeatAt) > 5*time.Second {
-				err = fmt.Errorf("waiting for fresh GPS and vehicle heartbeat")
-			} else if !v.GPSAt.After(lastSent) {
-				err = fmt.Errorf("waiting for a new GPS sample")
-			} else {
-				err = b.Publish(ctx, v)
+				s.mu.Lock()
+				s.state.Delivery = Link{State: "waiting", Detail: "Waiting for fresh GPS and vehicle heartbeat", CheckedAt: time.Now()}
+				s.mu.Unlock()
+			} else if v.GPSAt.After(lastSent) {
+				err := b.Publish(ctx, v)
+				s.mu.Lock()
 				if err == nil {
 					lastSent = v.GPSAt
-					s.mu.Lock()
 					s.state.Sent++
-					s.mu.Unlock()
 				}
+				s.state.Delivery = linkResult(err, "Telemetry accepted by Flight Blender")
+				s.mu.Unlock()
 			}
-			s.mu.Lock()
-			s.state.Delivery = linkResult(err, "Telemetry accepted by Flight Blender")
-			s.mu.Unlock()
 		}
 		checks++
 		select {
@@ -540,6 +550,18 @@ func (s *Service) run(ctx context.Context, c Config, done chan struct{}) {
 		}
 	}
 }
+func (s *Service) checkBlender(ctx context.Context, b *Blender) {
+	health := b.Health(ctx)
+	access := Link{State: "waiting", Detail: "Waiting for Flight Blender"}
+	if health == nil {
+		access = linkResult(b.CheckAccess(ctx), "Flight Blender API access verified")
+	}
+	s.mu.Lock()
+	s.state.Blender = linkResult(health, "Flight Blender is reachable")
+	s.state.Access = access
+	s.mu.Unlock()
+}
+
 func linkResult(err error, ok string) Link {
 	if err != nil {
 		return Link{State: "error", Detail: err.Error(), CheckedAt: time.Now()}

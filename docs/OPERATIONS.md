@@ -1,6 +1,6 @@
 # Operating Digital Airspace Connector
 
-Start with the [installation and connection guide](../README.md). The [configuration reference](CONFIGURATION.md) explains every option. This guide covers choosing a workflow, checking results, and recovering records.
+Start with the [installation and connection guide](QUICKSTART.md). The [configuration reference](CONFIGURATION.md) explains every option. This guide covers choosing a workflow, checking results, and recovering records.
 
 ## Choose a workflow
 
@@ -69,7 +69,7 @@ To restore, quit the adapter, preserve the current directory as a backup, and re
 
 To upgrade, end flights, synchronize, quit, back up, then replace the application using the package for your OS. Check the [compatibility matrix](../COMPATIBILITY.md) and server requirements before starting it. A database with a newer schema version is rejected; retain backups for rollback rather than opening an upgraded database with an older binary. The app does not install updates automatically.
 
-To remove the adapter, first undo managed GCS forwarding/plugins using the [rollback instructions](../README.md#settings-credentials-and-undoing-setup), remove saved credentials if appropriate, quit, and uninstall/delete the app. The in-app plugin removal handles only the managed source file; manually remove a release DLL. Retain or securely remove the separate data directory according to your record-retention needs. Uninstalling the executable does not itself erase flight records.
+To remove the adapter, first undo managed GCS forwarding/plugins using the [rollback instructions](QUICKSTART.md#settings-credentials-and-undoing-setup), remove saved credentials if appropriate, quit, and uninstall/delete the app. The in-app plugin removal handles only the managed source file; manually remove a release DLL. Retain or securely remove the separate data directory according to your record-retention needs. Uninstalling the executable does not itself erase flight records.
 
 ## Diagnose a problem
 
@@ -85,4 +85,4 @@ To remove the adapter, first undo managed GCS forwarding/plugins using the [roll
 | Map is empty/stale | Check connections running, bridge address, cached restrictions, server access, and whether the custom GCS integration is installed. Check both bridge URLs above. |
 | Cannot open database after downgrade | Restore the matching pre-upgrade backup or use the matching application version. Do not change SQLite's schema-version field manually. |
 
-For other connection/install issues, see [README troubleshooting](../README.md#troubleshooting). When filing an issue, include OS, app/GCS versions, source/transport, relevant statuses, and reproduction steps. Redact tokens, contact details, positions, registry data, and URLs containing private infrastructure names. Do not attach the full database by default.
+For other connection/install issues, see [connection troubleshooting](QUICKSTART.md#troubleshooting). When filing an issue, include OS, app/GCS versions, source/transport, relevant statuses, and reproduction steps. Redact tokens, contact details, positions, registry data, and URLs containing private infrastructure names. Do not attach the full database by default.

@@ -93,7 +93,10 @@ func (c Config) Validate() error {
 	return nil
 }
 func LoadConfig(path string) (Config, error) {
-	c := DefaultConfig()
+	return loadConfig(path, DefaultConfig())
+}
+
+func loadConfig(path string, c Config) (Config, error) {
 	b, e := os.ReadFile(path)
 	if os.IsNotExist(e) {
 		return c, nil

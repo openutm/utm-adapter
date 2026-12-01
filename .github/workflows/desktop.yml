@@ -15,18 +15,22 @@ on:
         type: choice
         default: all
         options: [all, linux-amd64, windows-amd64, macos-universal]
+      adapter-source-tag:
+        description: Rebuild desktop packages from an existing tag (packages must be adapter)
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-${{ github.ref }}-${{ inputs.packages || 'all' }}-${{ inputs.gcs-target || 'all' }}
+  group: desktop-${{ github.ref }}-${{ inputs.packages || 'all' }}-${{ inputs.gcs-target || 'all' }}-${{ inputs.adapter-source-tag || 'current' }}
   cancel-in-progress: true
 
 jobs:
   gcs:
     name: GCS packages
-    if: inputs.packages != 'adapter'
+    if: inputs.packages != 'adapter' && inputs.adapter-source-tag == ''
     uses: ./.github/workflows/gcs.yml
     with:
       component: ${{ (inputs.packages == 'qgroundcontrol' || inputs.packages == 'mission-planner') && inputs.packages || 'all' }}
@@ -36,7 +40,7 @@ jobs:
       actions: read
 
   build:
-    if: inputs.packages == '' || inputs.packages == 'all' || inputs.packages == 'adapter'
+    if: inputs.adapter-source-tag != '' || inputs.packages == '' || inputs.packages == 'all' || inputs.packages == 'adapter'
     name: ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -54,10 +58,22 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Validate recovery build inputs
+        if: inputs.adapter-source-tag != ''
+        env:
+          SOURCE_TAG: ${{ inputs.adapter-source-tag }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          if [[ "$PACKAGES" != adapter || ! "$SOURCE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use packages=adapter and a version tag such as v0.2.0"
+            exit 1
+          fi
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.adapter-source-tag != '' && format('refs/tags/{0}', inputs.adapter-source-tag) || '' }}
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: 1.26.x
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -81,7 +97,13 @@ jobs:
       - name: Install pinned Wails CLI
         run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.34
       - name: Validate version metadata
-        run: node scripts/check-version.mjs
+        env:
+          SOURCE_TAG: ${{ inputs.adapter-source-tag }}
+        run: |
+          if [[ -n "$SOURCE_TAG" ]]; then
+            export GITHUB_REF="refs/tags/$SOURCE_TAG"
+          fi
+          node scripts/check-version.mjs
       - name: Backend tests and vet
         run: |
           go test -race ./internal/...
@@ -147,9 +169,8 @@ jobs:
           retention-days: 30
 
   release:
-    name: Verify release downloads
-    if: (inputs.packages == '' || inputs.packages == 'all') && (inputs.gcs-target == '' || inputs.gcs-target == 'all')
-    needs: [build, gcs]
+    name: Publish desktop downloads
+    needs: build
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -157,22 +178,47 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          pattern: utm-adapter-*
+          pattern: utm-adapter-{macos-universal,windows-amd64,linux-amd64}
           merge-multiple: true
           path: release
-      - name: Verify checksums and assemble integration sources
+      - name: Verify desktop downloads
         run: |
           cd release
-          sha256sum --check ./*.sha256
-          cp ../COMPATIBILITY.md release-notes.md
-          tar -czf utm-adapter-gcs-integrations.tar.gz -C .. integrations scripts/prepare-qgc.py build/gcs-versions.json
-          sha256sum utm-adapter-gcs-integrations.tar.gz > utm-adapter-gcs-integrations.tar.gz.sha256
+          for asset in utm-adapter-macos-universal.zip utm-adapter-windows-amd64.zip \
+            utm-adapter-windows-amd64-installer.exe utm-adapter-linux-amd64.tar.gz utm-adapter-linux-amd64.AppImage; do
+            test -s "$asset"
+            test -s "$asset.sha256"
+          done
+          sha256sum --check --strict -- *.sha256
       - name: Publish verified downloads
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
+        run: bash scripts/publish-release-assets.sh desktop release
+
+  release-gcs:
+    name: Attach GCS downloads
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [gcs, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: utm-adapter-gcs-*
+          merge-multiple: true
+          path: release
+      - name: Assemble and verify GCS downloads
         run: |
+          git archive --format=tar.gz -o release/utm-adapter-gcs-integrations.tar.gz HEAD integrations scripts/prepare-qgc.py build/gcs-versions.json
           cd release
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Digital Airspace Connector $RELEASE_TAG" --notes-file release-notes.md ./*.zip ./*.tar.gz ./*.exe ./*.AppImage ./*.dmg ./*.build.json ./*.sha256
-          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+          sha256sum utm-adapter-gcs-integrations.tar.gz > utm-adapter-gcs-integrations.tar.gz.sha256
+          sha256sum --check --strict -- *.sha256
+      - name: Attach verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bash scripts/publish-release-assets.sh gcs release

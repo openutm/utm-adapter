@@ -15,6 +15,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -49,6 +50,7 @@ type trustedRig struct {
 	posts                           map[string]int
 	ftpWrites                       int
 	drop                            bool
+	dropControllerRequest           bool
 	failSign                        bool
 }
 
@@ -192,6 +194,13 @@ func newTrustedRig(t *testing.T) *trustedRig {
 			}
 			switch m := frame.Message().(type) {
 			case *common.MessageCommandLong:
+				r.mu.Lock()
+				drop := r.dropControllerRequest
+				r.dropControllerRequest = false
+				r.mu.Unlock()
+				if drop {
+					continue
+				}
 				_ = node.WriteMessageAll(&common.MessageAutopilotVersion{Uid2: testUID})
 			case *common.MessageFileTransferProtocol:
 				r.mu.Lock()
@@ -307,6 +316,7 @@ func TestTrustedHandshakeGatesAndExpiry(t *testing.T) {
 	}
 	r.mu.Lock()
 	r.pilotActive = false
+	r.dropControllerRequest = true
 	r.mu.Unlock()
 	if _, err := r.s.ConnectTrusted(1); err != nil {
 		t.Fatal(err)
@@ -448,8 +458,11 @@ func TestTrustedConfigSecretAndIsolation(t *testing.T) {
 	if err := saveTrustedConfig(path, c); err != nil {
 		t.Fatal(err)
 	}
-	info, _ := os.Stat(path)
-	if info.Mode().Perm() != 0600 {
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0600 {
 		t.Fatal("config permissions")
 	}
 	loaded, err := loadTrustedConfig(path)

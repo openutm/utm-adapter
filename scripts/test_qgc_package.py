@@ -14,6 +14,25 @@ import threading
 import time
 
 
+def process_group_has_live_members(group):
+    # Darwin may report EPERM when a group contains only unreaped zombies.
+    # Check their states before treating a permission failure as successful cleanup.
+    listing = subprocess.check_output(['ps', '-ax', '-o', 'pgid=', '-o', 'stat='], text=True)
+    return any(pgid == str(group) and not state.startswith('Z')
+               for pgid, state in (line.split() for line in listing.splitlines() if line.strip()))
+
+
+def signal_process_group(group, sig):
+    try:
+        os.killpg(group, sig)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        if process_group_has_live_members(group):
+            raise
+        return False
+    return True
+
 
 def stop_process_tree(process):
     """Stop wrappers and their children before deleting the app's profile."""
@@ -22,27 +41,19 @@ def stop_process_tree(process):
         subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
     else:
-        try:
-            os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
+        signal_process_group(process.pid, signal.SIGTERM)
         try:
             process.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
         # xvfb-run can exit before its AppImage children. Kill the entire group
         # even when the original Popen process has already finished.
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        signal_process_group(process.pid, signal.SIGKILL)
     process.wait(timeout=5)
     if os.name != 'nt':
         deadline = time.monotonic() + 5
         while time.monotonic() < deadline:
-            try:
-                os.killpg(process.pid, 0)
-            except ProcessLookupError:
+            if not signal_process_group(process.pid, 0):
                 break
             time.sleep(0.05)
 

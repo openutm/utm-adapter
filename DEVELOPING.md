@@ -1,6 +1,6 @@
 # Developing Digital Airspace Connector
 
-This guide covers building, testing, and changing Digital Airspace Connector. For installation and everyday use, see the [user guide](README.md). Read the [architecture and integration contracts](docs/ARCHITECTURE.md) for system diagrams, concurrency, SQLite schema, retry semantics, API contracts and extension rules. The [configuration reference](docs/CONFIGURATION.md) documents all settings.
+This guide covers building, testing, and changing Digital Airspace Connector. For installation and everyday use, see the [user guide](docs/QUICKSTART.md). Read the [architecture and integration contracts](docs/ARCHITECTURE.md) for system diagrams, concurrency, SQLite schema, retry semantics, API contracts and extension rules. The [configuration reference](docs/CONFIGURATION.md) documents all settings.
 
 The desktop implements the session, telemetry and GCS integration work described in [flight-blender#218](https://github.com/openutm/flight-blender/issues/218). It uses Go, Wails v3, and Svelte 5. A separate Python prototype is outside this repository.
 
@@ -196,7 +196,7 @@ QGC configuration updates `forwardMavlink=true` and `forwardMavlinkHostName` und
 
 Mission Planner plugin installation requires explicit opt-in. The generated `plugins/OpenUTMAdapter.cs` forwards received packets to the adapter and follows all Mission Planner connections. Files without the managed-plugin marker are preserved. Removal disables the opt-in and renames the managed plugin to an unloaded backup.
 
-Changed existing files are backed up with `.utm-adapter-backup-<timestamp>`. Disabling automatic configuration does not undo earlier changes. See the [user guide's rollback instructions](README.md#settings-credentials-and-undoing-setup).
+Changed existing files are backed up with `.utm-adapter-backup-<timestamp>`. Disabling automatic configuration does not undo earlier changes. See the [user guide's rollback instructions](docs/QUICKSTART.md#settings-credentials-and-undoing-setup).
 
 ## CI and preview distribution
 
@@ -208,7 +208,7 @@ Changed existing files are backed up with `.utm-adapter-backup-<timestamp>`. Dis
 gh workflow run desktop.yml --ref <source-branch>
 ```
 
-GitHub exposes manual dispatch once the workflow is present on the default branch. The binary workflow tests the backend, builds the app, checks the frontend, and uploads macOS universal, Windows amd64, and Linux amd64 archives with SHA-256 checksums. Preview artifacts are retained for 30 days. Matching `vX.Y.Z` tags publish verified archives, Windows NSIS installers, Linux AppImages, integration sources, checksums and the compatibility matrix as a GitHub Release.
+GitHub exposes manual dispatch once the workflow is present on the default branch. The binary workflow tests the backend, builds the app, checks the frontend, and uploads macOS universal, Windows amd64, and Linux amd64 archives with SHA-256 checksums. Preview artifacts are retained for 30 days. Push a `vX.Y.Z` tag matching the repository version metadata to publish verified desktop archives, the Windows NSIS installer, the Linux AppImage and their checksums on [GitHub Releases](https://github.com/openutm/utm-adapter/releases). GCS builds run independently and append their packages, integration sources and checksums to the same release after their checks pass. A failed GCS job can be rerun without rebuilding the desktop downloads.
 
 Linux CI installs native dependencies through [build/ci/install-linux-deps.sh](build/ci/install-linux-deps.sh), using Ubuntu's official HTTPS repositories. Package downloads are cached, indexes refresh each run, and cache keys rotate weekly or when the script changes.
 

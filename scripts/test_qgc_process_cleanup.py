@@ -3,14 +3,25 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import signal
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
-from test_qgc_package import stop_process_tree
+from test_qgc_package import signal_process_group, stop_process_tree
 
 
 class ProcessTreeCleanupTest(unittest.TestCase):
+    @unittest.skipIf(os.name == 'nt', 'POSIX process-group regression')
+    def test_permission_error_distinguishes_zombies_from_live_members(self):
+        with patch('os.killpg', side_effect=PermissionError), patch('subprocess.check_output') as ps:
+            ps.return_value = '123 Z+\n456 S\n'
+            self.assertFalse(signal_process_group(123, signal.SIGKILL))
+            ps.return_value += '123 S\n'
+            with self.assertRaises(PermissionError):
+                signal_process_group(123, signal.SIGKILL)
+
     @unittest.skipIf(os.name == 'nt', 'POSIX process-group regression')
     def test_cleanup_stops_child_after_launcher_exits(self):
         with tempfile.TemporaryDirectory() as temporary:
