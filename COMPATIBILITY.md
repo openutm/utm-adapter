@@ -1,4 +1,4 @@
-# Digital Airspace Connector 0.2.0 compatibility
+# Digital Airspace Connector 0.2.1 compatibility
 
 This release implements the adapter workflow in [Flight Blender #218](https://github.com/openutm/flight-blender/issues/218). Planning and declaration creation remain in Flight Spotlight / Flight Blender.
 
@@ -21,7 +21,7 @@ GCS downloads use the prefix `utm-adapter-gcs-`: QGroundControl ships as a macOS
 
 The integration sources also ship as `utm-adapter-gcs-integrations.tar.gz`. Prepare a new QGC custom directory with `python3 scripts/prepare-qgc.py /path/to/qgroundcontrol`, then build QGC using its supported custom-build process. For custom Mission Planner endpoints, use the adapter's Ground stations screen instead of installing the release DLL. Install only one copy of the plugin (source or DLL). Both map integrations use `http://127.0.0.1:14552/v1/restrictions` by default; adjust the QML endpoint if the local bridge address changes.
 
-Archives and installers include SHA-256 checksum files. Pushing a matching semantic-version tag, such as `v0.2.0`, starts desktop and GCS builds. Once all three desktop targets pass, GitHub Actions verifies the five downloads, uploads them to a draft release, checks the uploaded SHA-256 digests and publishes the release. The separate GCS job adds its verified downloads to that release when its builds pass. The Desktop binaries workflow can be dispatched manually to build all artifacts without creating a release; GCS builds can also be dispatched independently. Releases are not automatically installed. macOS packages use ad-hoc signing without notarization.
+Archives and installers include SHA-256 checksum files. Pushing a matching semantic-version tag, such as `v0.2.1`, starts desktop and GCS builds. Once all three desktop targets pass, GitHub Actions verifies the five downloads, uploads them to a draft release, checks the uploaded SHA-256 digests and publishes the release. The separate GCS job adds its verified downloads to that release when its builds pass. The Desktop binaries workflow can be dispatched manually to build all artifacts without creating a release; GCS builds can also be dispatched independently. Releases are not automatically installed. macOS packages use ad-hoc signing without notarization.
 
 Local records contain pilot contact details and flight positions. They are stored alongside `product.json` in `records.sqlite`; exports go in `exports/`. Protect and back up this directory. Start/end audit events and declaration history provide operational records, without cryptographic certification or tamper-proof guarantees.
 

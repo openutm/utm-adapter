@@ -1,6 +1,6 @@
 # Mission Planner plugin
 
-This package targets Mission Planner 1.3.83 on Windows x64 and Digital Airspace Connector 0.2.0.
+This package targets Mission Planner 1.3.83 on Windows x64 and Digital Airspace Connector 0.2.1.
 Close Mission Planner, extract this archive into its installation directory, then
 restart it. The `plugins/OpenUTMAdapter.dll` forwards telemetry from all connected
 vehicles to UDP `127.0.0.1:14551` and displays restrictions from

@@ -68,7 +68,7 @@
 <div class="shell">
   <header>
     <div class="brand"><img class="logo" src="/branding/openutm-logo.svg" alt="OpenUTM" width="145" height="36"/><strong>Digital Airspace Connector</strong></div>
-    <span class="version">VERSION <b>{snapshot?.version || '0.2.0'}</b></span>
+    <span class="version">VERSION <b>{snapshot?.version || '0.2.1'}</b></span>
   </header>
   <nav aria-label="Main navigation">
     <div class="tabs"><button class:active={page === 'status'} onclick={() => page = 'status'}>Overview</button><button class:active={page === 'sessions'} onclick={() => {page = 'sessions'; action(loadChoices);}}>Flight sessions</button><button class:active={page === 'gcs'} onclick={() => page = 'gcs'}>Ground stations</button><button disabled={!trustedReady} class:active={page === 'trusted'} onclick={() => page = 'trusted'}>Aerobridge Fleet Management</button><button class:active={page === 'settings'} onclick={() => page = 'settings'}>Connection settings</button></div>
@@ -133,7 +133,7 @@
         <button type="button" class="secondary" disabled={busy} onclick={() => setGCSOptions(!snapshot!.config.autoConfigureGCS, snapshot!.config.missionPlannerPlugin)}>{snapshot.config.autoConfigureGCS ? 'Use manual configuration' : 'Enable automatic configuration'}</button>
         <p class="help">Turning automatic configuration off keeps existing forwarding and installed plugins in place. Direct MAVLink mode skips GCS configuration.</p>
       </section>
-      <section class="panel settings"><div class="panel-heading"><div><h2>OpenUTM for Mission Planner</h2><p>Telemetry forwarding and airspace map overlays · version 0.2.0</p></div><span class="badge" class:good={planner?.enhancementState === 'installed'}>{planner?.enhancementState === 'installed' ? 'File installed' : snapshot.config.missionPlannerPlugin ? 'Selected' : 'Optional'}</span></div>
+      <section class="panel settings"><div class="panel-heading"><div><h2>OpenUTM for Mission Planner</h2><p>Telemetry forwarding and airspace map overlays · version 0.2.1</p></div><span class="badge" class:good={planner?.enhancementState === 'installed'}>{planner?.enhancementState === 'installed' ? 'File installed' : snapshot.config.missionPlannerPlugin ? 'Selected' : 'Optional'}</span></div>
         <p>Forward telemetry from connected aircraft and show Flight Blender restrictions on the Flight Data map. Flight Blender credentials stay in the connector.</p>
         <p class="help">Installs one plugin file into your existing Mission Planner. Close Mission Planner to install, update or remove it, then reopen it. Changed files are backed up. Windows runtime validation is still pending.</p>
         {#if planner?.installed}<p class="help">{planner.setupDetail}</p>{:else}<p class="help">Mission Planner has not been found on this computer. This option becomes available when its installation is detected.</p>{/if}
@@ -193,5 +193,5 @@
     {/if}
   <TrustedFlight mode={page === 'trusted' ? 'fleet' : page === 'settings' ? 'setup' : page === 'status' ? 'status' : 'hidden'} onstatus={s => trustedReady = s.ready}/>
   </main>
-  <footer><span><i class="running"></i>Close this window to keep the connector in your tray.</span><span>OpenUTM · 0.2.0</span></footer>
+  <footer><span><i class="running"></i>Close this window to keep the connector in your tray.</span><span>OpenUTM · 0.2.1</span></footer>
 </div>
