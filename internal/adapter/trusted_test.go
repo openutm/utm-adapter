@@ -7,6 +7,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
+	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
 	"encoding/pem"
@@ -51,7 +52,13 @@ type trustedRig struct {
 	ftpWrites                       int
 	drop                            bool
 	dropControllerRequest           bool
+	failHealth                      bool
 	failSign                        bool
+}
+
+func testPassportToken(subject string) string {
+	payload, _ := json.Marshal(map[string]string{"sub": subject})
+	return "eyJhbGciOiJSUzI1NiJ9." + base64.RawURLEncoding.EncodeToString(payload) + ".test-signature"
 }
 
 func newTrustedRig(t *testing.T) *trustedRig {
@@ -60,33 +67,40 @@ func newTrustedRig(t *testing.T) *trustedRig {
 	r.plans = []map[string]any{{"id": planID, "name": "Stored", "plan_file_json": map[string]any{"fileType": "Plan", "mission": map[string]any{"items": []any{}}}}}
 	op := map[string]any{"id": operationID, "drone": aircraftID, "pilot": pilotID, "flight_plan": planID, "operator": operatorID, "organization": orgID}
 	r.operations = []map[string]any{op}
+	token := testPassportToken(orgID)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		r.mu.Lock()
 		defer r.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
-		if req.URL.Path == "/ping/" {
-			fmt.Fprint(w, `{"status":"ok"}`)
-			return
-		}
 		if req.URL.Path == "/oauth/token/" {
 			_ = req.ParseForm()
-			if req.Form.Get("client_secret") != "secret" || req.Form.Get("grant_type") != "client_credentials" || req.Form.Get("audience") != "aerobridge" {
+			if req.Form.Get("client_secret") != "secret" || req.Form.Get("grant_type") != "client_credentials" || req.Form.Get("audience") != "aerobridge" || req.Form.Get("scope") != "aerobridge.read aerobridge.write" {
 				http.Error(w, "bad OAuth", 400)
 				return
 			}
-			fmt.Fprint(w, `{"access_token":"passport-token","expires_in":3600}`)
+			fmt.Fprintf(w, `{"access_token":%q,"expires_in":3600}`, token)
 			return
 		}
-		if req.Header.Get("Authorization") != "Bearer passport-token" {
+		if req.Header.Get("Authorization") != "Bearer "+token {
 			http.Error(w, "unauthorized", 401)
 			return
 		}
 		var output any
 		switch req.URL.Path {
+		case "/ping/":
+			if r.failHealth {
+				http.Error(w, "server failure", 500)
+				return
+			}
+			output = map[string]string{"message": "pong"}
 		case "/registry/aircraft/rfm/" + controllerID:
-			output = map[string]any{"id": aircraftID, "status": 1, "flight_controller_id": controllerID}
+			output = map[string]any{"id": aircraftID, "organization": orgID, "operator": operatorID, "status": 1, "flight_controller_id": controllerID}
 		case "/registry/pilots/":
-			output = []any{map[string]any{"id": pilotID, "is_active": r.pilotActive, "operator": operatorID}}
+			output = []any{
+				map[string]any{"id": pilotID, "is_active": r.pilotActive, "operator": operatorID, "organization": orgID},
+				map[string]any{"id": operatorID, "is_active": true, "operator": operatorID, "organization": aircraftID},
+				map[string]any{"id": aircraftID, "is_active": true, "operator": aircraftID, "organization": orgID},
+			}
 		case "/registry/aircraft-component/verify/component-1":
 			output = map[string]any{"aerobridge_id": "component-1", "status": true}
 		case "/pki/credentials/":
@@ -130,6 +144,7 @@ func newTrustedRig(t *testing.T) *trustedRig {
 		case "/gcs/flight-operations/" + operationID:
 			output = op
 		case "/gcs/flight-operations/" + operationID + "/permission":
+			r.posts["permission"]++
 			output = map[string]any{"status_code": r.permission, "operation": op, "token": map[string]any{"access_token": "permission-token"}, "geo_cage": []any{map[string]float64{"lat": 47, "lng": 19}, map[string]float64{"lat": 47.1, "lng": 19}, map[string]float64{"lat": 47, "lng": 19.1}}}
 		case "/gcs/flight-plans/" + planID:
 			output = r.plans[0]
@@ -172,7 +187,7 @@ func newTrustedRig(t *testing.T) *trustedRig {
 	c.BaseURL = "http://127.0.0.1:1"
 	s := testService(t, c)
 	r.s = s
-	tc := TrustedConfig{Enabled: true, ServerURL: server.URL, TimeoutSeconds: 10, FlightPassport: PassportConfig{URL: server.URL, TokenURL: "/oauth/token/", Audience: "aerobridge", ClientID: "client", ClientSecret: "secret"}, Credentials: TrustedCredentials{OrganizationID: orgID, OperatorID: operatorID}}
+	tc := TrustedConfig{Enabled: true, ServerURL: server.URL, TimeoutSeconds: 10, FlightPassport: PassportConfig{URL: server.URL, TokenURL: "/oauth/token/", Audience: "aerobridge", ClientID: "client", ClientSecret: "secret"}}
 	s.trusted = &trustedModule{config: tc, jobs: map[string]TrustedJob{}}
 	if err := s.Start(); err != nil {
 		t.Fatal(err)
@@ -331,6 +346,9 @@ func TestTrustedHandshakeGatesAndExpiry(t *testing.T) {
 	if !r.s.GetTrustedStatus().Ready {
 		t.Fatal("handshake failed")
 	}
+	if pilots := r.s.GetTrustedStatus().Pilots; len(pilots) != 1 || pilots[0].ID != pilotID {
+		t.Fatalf("pilot choices must match the verified operator and organization: %v", pilots)
+	}
 	r.s.trusted.mu.Lock()
 	r.s.trusted.expires = time.Now().Add(-time.Second)
 	r.s.trusted.mu.Unlock()
@@ -377,6 +395,21 @@ func TestTrustedPermissionAndMAVFTP(t *testing.T) {
 	_ = json.Unmarshal(r.files["trusted_flight/manifest.json"], &manifest)
 	if manifest["operation_id"] != operationID {
 		t.Fatal("wrong transfer manifest")
+	}
+}
+func TestTrustedInvalidStoredPlanSkipsPermission(t *testing.T) {
+	r := newTrustedRig(t)
+	r.unlock(t)
+	r.mu.Lock()
+	r.plans[0]["plan_file_json"] = map[string]any{}
+	r.mu.Unlock()
+	if err := r.s.LoadTrustedOperation(operationID); err == nil || !strings.Contains(err.Error(), "QGroundControl mission") {
+		t.Fatalf("expected invalid stored flight plan error, got %v", err)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.posts["permission"] != 0 || r.ftpWrites != 0 {
+		t.Fatal("invalid stored flight plan triggered permission issuance or vehicle transfer")
 	}
 }
 func TestTrustedImportAndSigningRetries(t *testing.T) {
@@ -472,6 +505,44 @@ func TestTrustedConfigSecretAndIsolation(t *testing.T) {
 	c.Enabled = true
 	if err = c.validate(); err == nil {
 		t.Fatal("invalid enabled config accepted")
+	}
+}
+
+func TestTrustedHandshakeReportsAerobridgeFailure(t *testing.T) {
+	r := newTrustedRig(t)
+	r.mu.Lock()
+	r.failHealth = true
+	r.mu.Unlock()
+	status, err := r.s.ConnectTrusted(1)
+	if err == nil || !strings.Contains(err.Error(), "GET /ping/: HTTP 500") || status.Server.State != "error" || status.Drone.State != "waiting" || status.Ready {
+		t.Fatalf("expected authenticated server failure before drone verification: %+v, %v", status, err)
+	}
+	r.mu.Lock()
+	r.failHealth = false
+	r.mu.Unlock()
+	status, err = r.s.ConnectTrusted(2)
+	if err == nil || status.Server.State != "connected" || status.Drone.State != "error" || status.Ready {
+		t.Fatalf("expected connected server and failed vehicle verification: %+v, %v", status, err)
+	}
+}
+
+func TestTrustedIdentityConstraints(t *testing.T) {
+	r := newTrustedRig(t)
+	config := r.s.GetTrustedConfig()
+	config.Credentials.OrganizationID = aircraftID
+	if err := r.s.ApplyTrustedConfig(config); err != nil {
+		t.Fatal(err)
+	}
+	if status, err := r.s.ConnectTrusted(1); err == nil || !strings.Contains(err.Error(), "configured organization") || status.Server.State != "error" || status.Ready {
+		t.Fatalf("expected configured organization mismatch: %+v, %v", status, err)
+	}
+	config.Credentials.OrganizationID = orgID
+	config.Credentials.OperatorID = aircraftID
+	if err := r.s.ApplyTrustedConfig(config); err != nil {
+		t.Fatal(err)
+	}
+	if status, err := r.s.ConnectTrusted(1); err == nil || !strings.Contains(err.Error(), "different operator") || status.Drone.State != "error" || status.Ready {
+		t.Fatalf("expected configured operator mismatch: %+v, %v", status, err)
 	}
 }
 

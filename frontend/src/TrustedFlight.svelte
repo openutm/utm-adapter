@@ -26,8 +26,14 @@
   function name(item:RegistryEntity){
     const d=item.data as unknown;
     // Wails serializes json.RawMessage as parsed JSON.
-    const raw=typeof d==='string'?JSON.parse(d):d;
-    return (raw as {name?:string;first_name?:string})?.name||(raw as {first_name?:string})?.first_name||item.id;
+    const raw = (typeof d === 'string' ? JSON.parse(d) : d) as {
+      name?: string;
+      first_name?: string;
+      person?: { first_name?: string; middle_name?: string; last_name?: string };
+    } | null;
+    const person = raw?.person;
+    const fullName = [person?.first_name, person?.middle_name, person?.last_name].filter(Boolean).join(' ');
+    return raw?.name || fullName || raw?.first_name || item.id;
   }
   $effect(()=>{if(mode==='fleet')untrack(()=>{void action(choices,'Plans and operations loaded')})});
   onMount(()=>{Service.GetTrustedConfig().then(c=>config=c).catch(e=>error=String(e));refresh();const timer=setInterval(refresh,1000);return()=>clearInterval(timer)});
@@ -45,7 +51,18 @@
       <label class="toggle"><input type="checkbox" bind:checked={config.enabled}/>Enable Aerobridge Trusted Flight</label>
       {#if config.enabled}
       <label>Aerobridge PRO server URL<input required bind:value={config.server_url}/></label>
-      <div class="grid"><label>Flight Passport URL<input required bind:value={config.flight_passport.url}/></label><label>Passport token endpoint<input required bind:value={config.flight_passport.token_url}/></label><label>Passport domain<input bind:value={config.flight_passport.domain}/></label><label>Passport audience<input required bind:value={config.flight_passport.audience}/></label><label>Passport client ID<input required bind:value={config.flight_passport.client_id}/></label><label>Passport client secret<input type="password" autocomplete="off" bind:value={config.flight_passport.client_secret} placeholder="Leave blank to keep saved secret"/></label><label>Organization UUID<input required bind:value={config.credentials.organization_id}/></label><label>Operator UUID<input required bind:value={config.credentials.operator_id}/></label><label>Default pilot UUID<input bind:value={config.credentials.default_pilot_id}/></label><label>Request timeout (seconds)<input type="number" min="1" max="300" bind:value={config.timeout_seconds}/></label></div>
+      <div class="grid">
+        <label>Flight Passport URL<input required bind:value={config.flight_passport.url}/></label>
+        <label>Passport token endpoint<input required bind:value={config.flight_passport.token_url}/></label>
+        <label>Passport domain<input bind:value={config.flight_passport.domain}/></label>
+        <label>Passport audience<input required bind:value={config.flight_passport.audience}/></label>
+        <label>Passport client ID<input required bind:value={config.flight_passport.client_id}/></label>
+        <label>Passport client secret<input type="password" autocomplete="off" bind:value={config.flight_passport.client_secret} placeholder="Leave blank to keep saved secret"/></label>
+        <label>Organization UUID<input bind:value={config.credentials.organization_id} placeholder="Use Passport token organization"/></label>
+        <label>Operator UUID<input bind:value={config.credentials.operator_id} placeholder="Use registered aircraft operator"/></label>
+        <label>Default pilot UUID<input bind:value={config.credentials.default_pilot_id}/></label>
+        <label>Request timeout (seconds)<input type="number" min="1" max="300" bind:value={config.timeout_seconds}/></label>
+      </div>
       <label>GCS plan watch directory<input bind:value={config.watch_directory}/></label>
       <p>Stable .plan files are uploaded after the handshake. Each new plan creates a one-hour operation starting five minutes after discovery. Review the operation before requesting permission and loading it.</p>
       <label><input type="checkbox" bind:checked={config.auto_connect_drone}/>Automatically identify the sole connected drone</label>
@@ -56,8 +73,9 @@
     </form>
     {#if status?.enabled}
     <div class="grid"><label>Trusted vehicle system ID<input type="number" min="1" max="255" bind:value={system}/></label><button disabled={busy} onclick={()=>action(()=>Service.ConnectTrusted(system),'Vehicle and server verified; select a pilot')}>Connect and verify vehicle</button></div>
+    {#if status.controllerID}<p>Detected flight controller UID2 <code>{status.controllerID}</code></p>{/if}
     <label>Active Trusted Flight pilot<select bind:value={pilot}><option value="">Choose a pilot</option>{#each status?.pilots||[] as p}<option value={p.id}>{name(p)} · {p.id}</option>{/each}</select></label>
-    <button disabled={busy||!pilot} onclick={()=>action(()=>Service.SelectTrustedPilot(pilot),'Fleet Management unlocked')}>Assign pilot</button>
+    <button disabled={busy || !status.pilots?.some(p => p.id === pilot)} onclick={()=>action(()=>Service.SelectTrustedPilot(pilot),'Fleet Management unlocked')}>Assign pilot</button>
     {/if}
   {:else if mode === 'fleet'}
     {#if status?.ready}

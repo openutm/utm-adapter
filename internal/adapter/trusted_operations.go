@@ -33,7 +33,7 @@ func (t *trustedModule) operation(ctx context.Context, id string) (trustedOperat
 	if err != nil {
 		return op, err
 	}
-	if json.Unmarshal(raw, &op) != nil || op.ID != id || !validUUID(op.Plan) || op.Aircraft != t.status.AircraftID || op.Pilot != t.status.PilotID || op.Organization != t.config.Credentials.OrganizationID || op.Operator != t.config.Credentials.OperatorID {
+	if json.Unmarshal(raw, &op) != nil || op.ID != id || !validUUID(op.Plan) || op.Aircraft != t.status.AircraftID || op.Pilot != t.status.PilotID || !strings.EqualFold(op.Organization, t.organizationID) || !strings.EqualFold(op.Operator, t.operatorID) {
 		return op, fmt.Errorf("operation must match the verified aircraft, pilot, operator and organization")
 	}
 	return op, nil
@@ -52,6 +52,17 @@ func (s *Service) LoadTrustedOperation(id string) error {
 		s.mu.Unlock()
 		if armed {
 			return fmt.Errorf("disarm the vehicle before loading artifacts")
+		}
+		rawPlan, err := t.api.request(ctx, "GET", "/gcs/flight-plans/"+op.Plan, nil, true)
+		if err != nil {
+			return err
+		}
+		var plan struct {
+			ID   string          `json:"id"`
+			Data json.RawMessage `json:"plan_file_json"`
+		}
+		if json.Unmarshal(rawPlan, &plan) != nil || plan.ID != op.Plan || !validTrustedPlan(plan.Data) {
+			return fmt.Errorf("stored flight plan is missing valid QGroundControl mission data")
 		}
 		raw, err := t.api.request(ctx, "PUT", "/gcs/flight-operations/"+id+"/permission", nil, true)
 		if err != nil {
@@ -85,17 +96,6 @@ func (s *Service) LoadTrustedOperation(id string) error {
 			if p.Lat < -90 || p.Lat > 90 || p.Lng < -180 || p.Lng > 180 {
 				return fmt.Errorf("invalid geo-cage coordinate")
 			}
-		}
-		rawPlan, err := t.api.request(ctx, "GET", "/gcs/flight-plans/"+op.Plan, nil, true)
-		if err != nil {
-			return err
-		}
-		var plan struct {
-			ID   string          `json:"id"`
-			Data json.RawMessage `json:"plan_file_json"`
-		}
-		if json.Unmarshal(rawPlan, &plan) != nil || plan.ID != op.Plan || !validTrustedPlan(plan.Data) {
-			return fmt.Errorf("invalid stored flight plan")
 		}
 		system := byte(t.status.SystemID)
 		if err = s.trustedDirectory(ctx, system); err != nil {
@@ -201,7 +201,7 @@ func (s *Service) CollectTrustedLog(operationID, remotePath string) (result Trus
 		}
 		if !exists {
 			var response []byte
-			response, e = t.api.request(ctx, "POST", "/gcs/flight-logs", map[string]any{"operation": operationID, "organization": t.config.Credentials.OrganizationID, "raw_log": json.RawMessage(raw)}, true)
+			response, e = t.api.request(ctx, "POST", "/gcs/flight-logs", map[string]any{"operation": operationID, "organization": t.organizationID, "raw_log": json.RawMessage(raw)}, true)
 			if e != nil {
 				return e
 			}
@@ -340,7 +340,7 @@ func (s *Service) RegisterTrustedPublicKey(remotePath string) error {
 				return s.persistTrustedJobs(t)
 			}
 		}
-		_, err = t.api.request(ctx, "POST", "/pki/credentials/", map[string]any{"name": trustedName("Vehicle public key", job.LogID), "token": string(raw), "token_type": 0, "extension": 0, "association": 3, "aircraft": t.status.AircraftID, "organization": t.config.Credentials.OrganizationID, "manufacturer": nil, "operator": nil, "is_active": true}, true)
+		_, err = t.api.request(ctx, "POST", "/pki/credentials/", map[string]any{"name": trustedName("Vehicle public key", job.LogID), "token": string(raw), "token_type": 0, "extension": 0, "association": 3, "aircraft": t.status.AircraftID, "organization": t.organizationID, "manufacturer": nil, "operator": nil, "is_active": true}, true)
 		if err == nil {
 			job.Stage = "registered"
 			t.jobs[key] = job

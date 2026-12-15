@@ -6,9 +6,9 @@ Trusted Flight is optional and disabled by default. Configure it in **Connection
 
 Use a bidirectional MAVLink connection to the flight controller, directly or through a router. A receive-only GCS forwarder cannot serve command replies. The adapter targets autopilot component 1 and uses system ID 254. Do not assign that ID to another device on the link.
 
-1. Configure the PRO server, Flight Passport client credentials, `aerobridge.read aerobridge.write` access, organization UUID and operator UUID.
-2. Resume connections, choose the vehicle's system ID, and click **Connect and verify vehicle**. The adapter obtains a Passport token, checks `/ping/`, requests `AUTOPILOT_VERSION` and waits for a fresh response and heartbeat. It encodes the 18-byte nonzero UID2 as uppercase hexadecimal, matching the MAVSDK reference. Register that exact `flight_controller_id` in PRO with active aircraft status `1`.
-3. Select a registry pilot and click **Assign pilot**. The backend requires `is_active: true` and the configured operator assignment.
+1. Configure the PRO server and Flight Passport client credentials with `aerobridge.read aerobridge.write` access. The adapter reads the organization UUID from the Passport token's `sub` claim and the operator UUID from the verified aircraft record. An organization or operator UUID entered in settings constrains the corresponding match. An opaque token requires an explicit organization UUID.
+2. Resume connections, choose the vehicle's system ID, and click **Connect and verify vehicle**. The adapter obtains a Passport token, presents it to Aerobridge at `GET /ping/`, requests `AUTOPILOT_VERSION` and waits for a fresh response and heartbeat. It encodes the 18-byte nonzero UID2 as uppercase hexadecimal, matching the MAVSDK reference. Register that exact `flight_controller_id` in PRO with active aircraft status `1` and assign an operator.
+3. Select a registry pilot and click **Assign pilot**. The picker shows active pilots in the token's organization who belong to the aircraft's operator.
 4. The **Aerobridge Fleet Management** tab becomes available. Every backend command also checks the prerequisites. Heartbeats older than five seconds, controller changes, token expiry, configuration changes and remote API failures lock it again. Repeat the handshake after a failure. Server health is checked every ten seconds while ready.
 
 Automatic handshake requires both `auto_connect_drone` and `auto_connect_server`. It selects a vehicle only when exactly one fresh system is present; it selects a pilot only when a valid `default_pilot_id` is configured. Automatic retries are spaced thirty seconds apart.
@@ -55,7 +55,7 @@ For a GCS-created plan, save a QGroundControl `.plan` file into the watch direct
 
 To choose the schedule yourself, enter a local plan path and start/end times in Fleet Management and click **Import plan and create operation**. For a server-defined plan, select a stored plan and click **Create operation for this aircraft and pilot**. Refresh the lists to see newly created operations.
 
-Select the operation and click **Request permission and load vehicle**. The adapter validates its aircraft, pilot, organization and operator assignments before requesting permission. PRO normally issues new permission only when the start is more than sixty seconds and less than one hour in the future. Denied, pending, malformed or mismatched permission prevents transfer.
+Select the operation and click **Request permission and load vehicle**. The adapter verifies its aircraft, pilot, organization and operator assignments and validates the stored QGroundControl plan before requesting permission. PRO normally issues new permission only when the start is more than sixty seconds and less than one hour in the future. Denied, pending, malformed or mismatched permission prevents transfer.
 
 Plans and operations have no edit or delete action in this module. A changed local plan creates a new record, so the adapter cannot mutate a plan locked by signed logs. Other clients must enforce the server's `is_editable` policy independently.
 
@@ -82,36 +82,34 @@ Generate the key pair using the vehicle's supported firmware procedure. **Regist
 
 After landing and disarming, select the operation and enter the firmware-produced relative raw JSON log path (for example, `trusted_flight/flight_log.json` or the RFM storage directory). **Collect, upload and sign flight log** downloads it, validates that it is a JSON object, posts it to PRO and requests signing. Binary DataFlash/ULog conversion and automatic mission-completion detection are outside the supplied API contract. Repeating the action reconciles the existing raw record; an existing signed receipt avoids duplicate signing. Failures require reconnecting before retrying. Uploaded log IDs appear in the receipt list after refresh.
 
-## Supplied PRO source limitations
+## OpenUTM deployment validation
 
-The API mapping was checked against `openutm-labs/aerobridge-pro` commit `2162db1b644494e64f0eec1f5fa35f2e8a307551`. These upstream defects prevent a complete live-server permission/signing trial without fixes:
+The settings for the OpenUTM deployment are `https://aerobridge.openutm.net` for Aerobridge, `https://passport.openutm.net` for Flight Passport, `/oauth/token/` for the token endpoint, and `aerobridge.openutm.net` for the audience. Supply the Passport client ID and secret for the Aerobridge organization.
 
-- `gcs_operations/views.py`, `FlightPermissionGenerate.put`: `issue_permission` is called without its required `organization_id` argument.
-- `gcs_operations/views.py`, `FlightLogSign.put`: `sign_log` is called without its required `organization` argument.
-- `gcs_operations/data_signer.py`, `sign_log`: the SHA-256 digest is already a string, then `.hexdigest()` is called on it again. After fixing that expression, `sign_json` still returns a Django signed string while the caller indexes it as `signed_data['signature']`; that must also be corrected upstream.
+On 2026-12-15, live Passport authentication and the adapter's bearer-authenticated ping succeeded after the Railway Passport hostname correction. The adapter requested and decoded a fresh UID2 over UDP from a simulated flight controller. The live RFM lookup returned HTTP 404 for that UID2, and the adapter kept Fleet Management locked. The same authenticated adapter client decoded the live aircraft, pilot, plan, operation, log and credential collections. [Aerobridge server PR #13](https://github.com/openutm-labs/aerobridge-pro/pull/13)
 
-These are server failures; the adapter reports them, retains reconciliation state and never fabricates a grant or signature. No changes have been applied to the upstream PRO repository. A deployed server with these defects needs fixes and its configured Passport/signing service before end-to-end qualification.
+The organization had one active aircraft with a three-character controller ID, zero active pilots and one stored plan with an empty `plan_file_json`. A separate HTTP check returned 200 for `GET /ping/` (Railway request ID `jdzlZk4bSMWidfdx2JZdWA`) and `GET /gcs/flight-plans` (Railway request ID `MjidXVcsSX6qSSMoN8N_Fg`).
+
+To qualify the remaining workflows, register a bench controller's 36-character UID2, assign an active pilot under its operator and use a complete QGroundControl plan. The setup screen displays the detected UID2 for registration. Use the target Trusted Flight firmware to verify vehicle key provisioning, permission and geo-cage ingestion, and production of the raw JSON flight log for live signing.
 
 ## Validation
 
-Backend integration tests use a Passport/PRO HTTP fixture and a real gomavlib peer exchanging MAVLink and MAVFTP packets over UDP. They cover inactive pilots, expiry and identity changes, permission denial/pending, packet loss and retry, transfer read-back failure, server-assigned IDs, duplicate prevention, watcher stability, key privacy, component verification, certificate filtering and signing failure/recovery. Frontend tests cover the Fleet Management lock and relock on disconnect. These are simulated protocol tests; no Trusted Flight firmware or live PRO deployment has been qualified.
+Backend integration tests use a Passport/PRO HTTP fixture and a gomavlib peer exchanging MAVLink and MAVFTP packets over UDP. They cover bearer authentication, tenant and operator matching, inactive pilots, expiry and identity changes, invalid stored plans, permission denial/pending, packet loss and retry, transfer read-back failure, server-assigned IDs, duplicate prevention, watcher stability, key privacy, component verification, certificate filtering and signing failure/recovery. Frontend tests cover the Fleet Management lock and relock on disconnect.
 
 
 ## Issue #7 acceptance audit
-
-“Implemented” below describes adapter behavior verified with simulated services/vehicles. It does not certify a live PRO server or Trusted Flight firmware. The issue remains incomplete because REQ-PKI-001 lacks a confirmed target firmware and supported generation/provisioning procedure.
 
 | Requirement | Current implementation and evidence | Remaining qualification |
 | --- | --- | --- |
 | REQ-CFG-001/002 | Separate JSON schema, atomic private saves, disabled module isolation; `TestTrustedConfigSecretAndIsolation` | None for local configuration |
 | REQ-WF-001, REQ-PLN-002 | Stable GCS file watching, PRO plan/operation creation and manual artifact loading; watcher and import integration tests | GCS user saves its own plan; live PRO and firmware trial |
 | REQ-WF-002, REQ-PLN-001 | Server plan/operation selectors, aircraft/pilot assignment, exact stored plan transfer; `TestTrustedPermissionAndMAVFTP` | Live PRO and firmware ingestion |
-| REQ-CON-001–005 | Passport credentials, fresh UID2 request, active aircraft verification, active pilot selection, frontend and backend locks; handshake/expiry/identity tests and UI lock test | Deployed Passport configuration |
+| REQ-CON-001–005 | Live Passport token, authenticated ping, fresh UID2 from a simulated controller and live rejection of an unregistered UID2; fixture coverage for successful aircraft and active pilot verification | Registered bench controller and active pilot in the live organization |
 | REQ-CON-006 | Drone/server state, one-second UI polling, ten-second server health checks | Display updates wait for a serialized in-flight command to finish |
 | REQ-PKI-001 | Vehicle PEM/DER public-key retrieval and PRO registration; private keys rejected and registration reconciled in `TestTrustedPublicKeyAndComponents` | **Blocked: current vehicle firmware and supported key-generation/provisioning procedure are unconfirmed** |
 | REQ-PKI-002/003 | Active aircraft certificate retrieval and PRO component verification; `TestTrustedPublicKeyAndComponents` | Live certificates and authentic hardware |
 | REQ-PLN-003 | No remote plan mutation API or UI; revisions create a fresh record | Server and other clients enforce their own edit policy |
-| REQ-PRM-001/002 | Denied/pending gate, permission/operation binding, cage transfer and read-back; permission and integrity tests | Upstream permission defect and firmware validation |
-| REQ-LOG-001/002 | Post-flight disarmed JSON extraction, raw upload, receipt validation and signing retries; import/signing, precision and malformed receipt tests | Firmware-produced raw JSON and corrected PRO signer |
+| REQ-PRM-001/002 | Denied/pending gate, permission/operation binding, cage transfer and read-back; permission and integrity tests | Live permission issuance and firmware validation |
+| REQ-LOG-001/002 | Post-flight disarmed JSON extraction, raw upload, receipt validation and signing retries; import/signing, precision and malformed receipt tests | Firmware-produced raw JSON and live PRO signing |
 
 No firmware command has been invented to stand in for REQ-PKI-001. The repository reference `py_mavlink-aerobridge/2-get_public_key.py` explicitly leaves public-key retrieval as TODO. The linked historical CubePilot implementation generates keys during secure startup; applying that provisioning workflow to an unidentified current vehicle is not justified. Completion requires confirmation of the target firmware and its supported generation/provisioning procedure, followed by vehicle/API integration validation.

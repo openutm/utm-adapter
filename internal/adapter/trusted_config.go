@@ -79,8 +79,11 @@ func (c TrustedConfig) validate() error {
 	if c.FlightPassport.ClientID == "" || c.FlightPassport.ClientSecret == "" || c.FlightPassport.Audience == "" {
 		return fmt.Errorf("Passport client ID, secret and audience are required")
 	}
-	if !validUUID(c.Credentials.OrganizationID) || !validUUID(c.Credentials.OperatorID) {
-		return fmt.Errorf("organization and operator UUIDs are required")
+	if c.Credentials.OrganizationID != "" && !validUUID(c.Credentials.OrganizationID) {
+		return fmt.Errorf("organization ID must be a UUID")
+	}
+	if c.Credentials.OperatorID != "" && !validUUID(c.Credentials.OperatorID) {
+		return fmt.Errorf("operator ID must be a UUID")
 	}
 	return nil
 }
