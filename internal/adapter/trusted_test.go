@@ -54,6 +54,7 @@ type trustedRig struct {
 	dropControllerRequest           bool
 	failHealth                      bool
 	failSign                        bool
+	controllerID                    string
 }
 
 func testPassportToken(subject string) string {
@@ -63,7 +64,12 @@ func testPassportToken(subject string) string {
 
 func newTrustedRig(t *testing.T) *trustedRig {
 	t.Helper()
-	r := &trustedRig{permission: "granted", pilotActive: true, files: map[string][]byte{"trusted_flight/flight_log.json": []byte(`{"samples":[{"lat":47.5}]}`)}, posts: map[string]int{}}
+	return newTrustedRigWithVehicle(t, startMockTrustedVehicle)
+}
+
+func newTrustedRigWithVehicle(t *testing.T, startVehicle func(*testing.T, *trustedRig, Config)) *trustedRig {
+	t.Helper()
+	r := &trustedRig{controllerID: controllerID, permission: "granted", pilotActive: true, files: map[string][]byte{"trusted_flight/flight_log.json": []byte(`{"samples":[{"lat":47.5}]}`)}, posts: map[string]int{}}
 	r.plans = []map[string]any{{"id": planID, "name": "Stored", "plan_file_json": map[string]any{"fileType": "Plan", "mission": map[string]any{"items": []any{}}}}}
 	op := map[string]any{"id": operationID, "drone": aircraftID, "pilot": pilotID, "flight_plan": planID, "operator": operatorID, "organization": orgID}
 	r.operations = []map[string]any{op}
@@ -93,8 +99,8 @@ func newTrustedRig(t *testing.T) *trustedRig {
 				return
 			}
 			output = map[string]string{"message": "pong"}
-		case "/registry/aircraft/rfm/" + controllerID:
-			output = map[string]any{"id": aircraftID, "organization": orgID, "operator": operatorID, "status": 1, "flight_controller_id": controllerID}
+		case "/registry/aircraft/rfm/" + r.controllerID:
+			output = map[string]any{"id": aircraftID, "organization": orgID, "operator": operatorID, "status": 1, "flight_controller_id": r.controllerID}
 		case "/registry/pilots/":
 			output = []any{
 				map[string]any{"id": pilotID, "is_active": r.pilotActive, "operator": operatorID, "organization": orgID},
@@ -192,6 +198,13 @@ func newTrustedRig(t *testing.T) *trustedRig {
 	if err := s.Start(); err != nil {
 		t.Fatal(err)
 	}
+	startVehicle(t, r, c)
+	waitFor(t, func() bool { s.mu.Lock(); defer s.mu.Unlock(); return !s.vehicles[1].HeartbeatAt.IsZero() })
+	return r
+}
+
+func startMockTrustedVehicle(t *testing.T, r *trustedRig, c Config) {
+	t.Helper()
 	node := &gomavlib.Node{Endpoints: []gomavlib.EndpointConf{gomavlib.EndpointUDPClient{Address: c.Address}}, Dialect: ardupilotmega.Dialect, OutVersion: gomavlib.V2, OutSystemID: 1, HeartbeatDisable: true}
 	if err := node.Initialize(); err != nil {
 		t.Fatal(err)
@@ -308,8 +321,6 @@ func newTrustedRig(t *testing.T) *trustedRig {
 			}
 		}
 	}()
-	waitFor(t, func() bool { s.mu.Lock(); defer s.mu.Unlock(); return !s.vehicles[1].HeartbeatAt.IsZero() })
-	return r
 }
 func (r *trustedRig) unlock(t *testing.T) {
 	t.Helper()

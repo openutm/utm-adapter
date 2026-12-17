@@ -43,7 +43,7 @@ Automatic handshake requires both `auto_connect_drone` and `auto_connect_server`
 }
 ```
 
-Timeout must be 1–300 seconds. Use an absolute watch directory so launch location does not affect discovery. Only regular `.plan` files of at most 8 MiB are imported; symlinks are skipped. Plan JSON must identify itself as a QGroundControl `Plan` and contain mission items. PRO performs its own full plan validation.
+Enable **Use stock ArduPilot** for standard ArduPilot firmware. The default uses the Trusted Flight artifact workflow. Timeout must be 1–300 seconds. Use an absolute watch directory so launch location does not affect discovery. Only regular `.plan` files of at most 8 MiB are imported; symlinks are skipped. Plan JSON must identify itself as a QGroundControl `Plan` and contain mission items. PRO performs its own full plan validation.
 
 `aerobridge_jobs.json` stores reconciliation markers and server-assigned UUIDs. PRO's model IDs are read only in its serializers, so the adapter appends a saved unique marker to plan/operation/credential names and reconciles the server collection before retrying writes. Logs are reconciled by operation and canonical JSON content. Preserve this file when backing up the configuration. If unreadable, Trusted Flight is disabled until the file is restored and the app restarted. The passive connector still starts.
 
@@ -55,9 +55,19 @@ For a GCS-created plan, save a QGroundControl `.plan` file into the watch direct
 
 To choose the schedule yourself, enter a local plan path and start/end times in Fleet Management and click **Import plan and create operation**. For a server-defined plan, select a stored plan and click **Create operation for this aircraft and pilot**. Refresh the lists to see newly created operations.
 
-Select the operation and click **Request permission and load vehicle**. The adapter verifies its aircraft, pilot, organization and operator assignments and validates the stored QGroundControl plan before requesting permission. PRO normally issues new permission only when the start is more than sixty seconds and less than one hour in the future. Denied, pending, malformed or mismatched permission prevents transfer.
+For the Trusted Flight firmware workflow, select the operation and click **Request permission and load vehicle**. The adapter verifies its aircraft, pilot, organization and operator assignments and validates the stored QGroundControl plan before requesting permission. PRO normally issues new permission only when the start is more than sixty seconds and less than one hour in the future. Denied, pending, malformed or mismatched permission prevents transfer.
 
 Plans and operations have no edit or delete action in this module. A changed local plan creates a new record, so the adapter cannot mutate a plan locked by signed logs. Other clients must enforce the server's `is_editable` policy independently.
+
+## Stock ArduPilot
+
+1. Enable **Use stock ArduPilot** in Connection settings, complete the handshake, and select the operation in Fleet Management.
+2. With the vehicle disarmed, click **Upload mission to ArduPilot**. The adapter sends the QGroundControl planned home position and mission items through the [MAVLink mission protocol](https://mavlink.io/en/services/mission.html). A successful upload means ArduPilot acknowledged the completed mission upload. This replaces the stored mission. Review the mission in your GCS before starting it there. Stock mode skips the Aerobridge permission request and vehicle artifact transfer.
+3. After landing and disarming, select the same operation, click **List DataFlash logs**, and choose the completed log by ID, time and size. Click **Collect, upload and sign flight log**. The adapter rechecks the selected entry and retrieves the complete file through the [MAVLink log service](https://mavlink.io/en/messages/common.html#LOG_REQUEST_LIST). A larger log or a slower link may need a higher request timeout. Use the adapter as the sole mission or log transfer client for the vehicle during these operations.
+
+The native upload accepts [QGroundControl simple items and survey or corridor patterns that contain expanded mission items](https://docs.qgroundcontrol.com/master/en/qgc-dev-guide/file_formats/plan.html). Use QGroundControl to load plans containing geofences, rally points, or patterns without expanded commands. Review terrain and altitude settings in your GCS.
+
+The adapter accepts DataFlash files up to 16 MiB and Aerobridge JSON payloads up to 7 MiB after compression and encoding. Aerobridge receives a lossless JSON object with the original byte count, SHA-256, and gzip-compressed, base64-encoded bytes. The adapter saves both the original `.bin` and the uploaded `.json` under `aerobridge_logs/<server-log-uuid>`. Aerobridge signs the JSON object. The adapter leaves logs on the flight controller.
 
 ## MAVFTP artifact contract and firmware boundary
 
@@ -80,7 +90,7 @@ Generate the key pair using the vehicle's supported firmware procedure. **Regist
 
 **Unresolved REQ-PKI-001:** the current Trusted Flight firmware contract is still unavailable. The reference's Python public-key script is TODO. Its [MAVProxy guide](https://github.com/openutm-labs/mavlink-aerobridge/blob/7d16a475059891293a97441a61ad9db30adf7e72/mavproxy/README.md) also links to the historical CubePilot `pr-digitalsky-india` branch. That branch's [KeyManager](https://github.com/CubePilot/ardupilot/blob/c2ccdd0f561d6b8ed63c9c1a043979fa3bd2e381/libraries/AP_Security/KeyManager.cpp) automatically creates an RSA key at secure startup when no valid key exists and exports `HAL_BOARD_STORAGE_DIRECTORY/self_pubkey.der`. This is evidence for DER retrieval support, not a remotely callable key-generation command or proof that the intended vehicle runs that firmware. Provisioning that historical firmware involves PIN setup, secure bootloader flashing and a power cycle; the adapter does not perform firmware provisioning or replace existing vehicle keys. Confirm the target firmware and its supported provisioning/generation procedure, then qualify it on hardware.
 
-After landing and disarming, select the operation and enter the firmware-produced relative raw JSON log path (for example, `trusted_flight/flight_log.json` or the RFM storage directory). **Collect, upload and sign flight log** downloads it, validates that it is a JSON object, posts it to PRO and requests signing. Binary DataFlash/ULog conversion and automatic mission-completion detection are outside the supplied API contract. Repeating the action reconciles the existing raw record; an existing signed receipt avoids duplicate signing. Failures require reconnecting before retrying. Uploaded log IDs appear in the receipt list after refresh.
+After landing and disarming, select the operation and enter the firmware-produced relative raw JSON log path (for example, `trusted_flight/flight_log.json` or the RFM storage directory). **Collect, upload and sign flight log** downloads it, validates that it is a JSON object, posts it to PRO and requests signing. Use stock ArduPilot mode to collect DataFlash logs. Choose the completed log after landing. Repeating the action reconciles the existing raw record; an existing signed receipt avoids duplicate signing. Failures require reconnecting before retrying. Uploaded log IDs appear in the receipt list after refresh.
 
 ## OpenUTM deployment validation
 

@@ -49,6 +49,17 @@ export interface Config {
     "hasClientSecret": boolean;
 }
 
+export interface ConnectionStatus {
+    "MAVLink": Link;
+    "FlightBlender": Link;
+    "Access": Link;
+    "Delivery": Link;
+    "Frames": number;
+    "ParseErrors": number;
+    "LastParseError": string;
+    "Sent": number;
+}
+
 export interface Document {
     "id": string;
     "kind": string;
@@ -145,9 +156,19 @@ export interface Snapshot {
 }
 
 /**
+ * StockFlightLog describes a selectable DataFlash log from the aircraft.
+ */
+export interface StockFlightLog {
+    "id": number;
+    "timeUTC": number;
+    "size": number;
+}
+
+/**
  * TrustedConfig is deliberately separate from the passive adapter configuration.
  */
 export interface TrustedConfig {
+    "stock_ardupilot": boolean;
     "enabled": boolean;
     "server_url": string;
     "timeout_seconds": number;

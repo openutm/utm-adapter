@@ -10,6 +10,7 @@ import (
 
 // TrustedConfig is deliberately separate from the passive adapter configuration.
 type TrustedConfig struct {
+	StockArduPilot    bool               `json:"stock_ardupilot"`
 	Enabled           bool               `json:"enabled"`
 	ServerURL         string             `json:"server_url"`
 	TimeoutSeconds    int                `json:"timeout_seconds"`
