@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { Service } from '../bindings/github.com/openutm/utm-adapter/internal/adapter';
-  import type { TrustedConfig, TrustedStatus, RegistryEntity, TrustedJob } from '../bindings/github.com/openutm/utm-adapter/internal/adapter/models';
+  import type { TrustedConfig, TrustedStatus, RegistryEntity, TrustedJob, StockFlightLog } from '../bindings/github.com/openutm/utm-adapter/internal/adapter/models';
   let { mode, onstatus }: {mode:string;onstatus:(s:TrustedStatus)=>void} = $props();
   let config = $state<TrustedConfig>();
   let status = $state<TrustedStatus>();
@@ -9,6 +9,21 @@
   let system = $state(1), pilot = $state(''), plan = $state(''), operation = $state('');
   let plans = $state<RegistryEntity[]>([]), operations = $state<RegistryEntity[]>([]), certificates = $state<RegistryEntity[]>([]);
   let jobs = $state<TrustedJob[]>([]);
+  let vehicleLogs = $state<StockFlightLog[]>([]), vehicleLogID = $state(0);
+  let selectedVehicleLog = $derived(vehicleLogs.find(log => log.id === vehicleLogID));
+  const logDate = (timeUTC:number) => timeUTC ? new Date(timeUTC * 1000).toLocaleString() : 'Time unavailable';
+  async function collectLog() {
+    try {
+      if (config?.stock_ardupilot) {
+        if (!selectedVehicleLog) return;
+        await Service.CollectStockFlightLog(operation, selectedVehicleLog);
+      } else {
+        await Service.CollectTrustedLog(operation, logPath);
+      }
+    } finally {
+      try { jobs = (await Service.GetTrustedJobs()) || []; } catch {}
+    }
+  }
   let localPlan = $state(''), component = $state(''), keyPath = $state('trusted_flight/public_key.pem'), logPath = $state('trusted_flight/flight_log.json');
   const localTime = (d:Date) => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   let start = $state(localTime(new Date(Date.now()+300000))), end = $state(localTime(new Date(Date.now()+3900000)));
@@ -26,8 +41,14 @@
   function name(item:RegistryEntity){
     const d=item.data as unknown;
     // Wails serializes json.RawMessage as parsed JSON.
-    const raw=typeof d==='string'?JSON.parse(d):d;
-    return (raw as {name?:string;first_name?:string})?.name||(raw as {first_name?:string})?.first_name||item.id;
+    const raw = (typeof d === 'string' ? JSON.parse(d) : d) as {
+      name?: string;
+      first_name?: string;
+      person?: { first_name?: string; middle_name?: string; last_name?: string };
+    } | null;
+    const person = raw?.person;
+    const fullName = [person?.first_name, person?.middle_name, person?.last_name].filter(Boolean).join(' ');
+    return raw?.name || fullName || raw?.first_name || item.id;
   }
   $effect(()=>{if(mode==='fleet')untrack(()=>{void action(choices,'Plans and operations loaded')})});
   onMount(()=>{Service.GetTrustedConfig().then(c=>config=c).catch(e=>error=String(e));refresh();const timer=setInterval(refresh,1000);return()=>clearInterval(timer)});
@@ -45,9 +66,21 @@
       <label class="toggle"><input type="checkbox" bind:checked={config.enabled}/>Enable Aerobridge Trusted Flight</label>
       {#if config.enabled}
       <label>Aerobridge PRO server URL<input required bind:value={config.server_url}/></label>
-      <div class="grid"><label>Flight Passport URL<input required bind:value={config.flight_passport.url}/></label><label>Passport token endpoint<input required bind:value={config.flight_passport.token_url}/></label><label>Passport domain<input bind:value={config.flight_passport.domain}/></label><label>Passport audience<input required bind:value={config.flight_passport.audience}/></label><label>Passport client ID<input required bind:value={config.flight_passport.client_id}/></label><label>Passport client secret<input type="password" autocomplete="off" bind:value={config.flight_passport.client_secret} placeholder="Leave blank to keep saved secret"/></label><label>Organization UUID<input required bind:value={config.credentials.organization_id}/></label><label>Operator UUID<input required bind:value={config.credentials.operator_id}/></label><label>Default pilot UUID<input bind:value={config.credentials.default_pilot_id}/></label><label>Request timeout (seconds)<input type="number" min="1" max="300" bind:value={config.timeout_seconds}/></label></div>
+      <div class="grid">
+        <label>Flight Passport URL<input required bind:value={config.flight_passport.url}/></label>
+        <label>Passport token endpoint<input required bind:value={config.flight_passport.token_url}/></label>
+        <label>Passport domain<input bind:value={config.flight_passport.domain}/></label>
+        <label>Passport audience<input required bind:value={config.flight_passport.audience}/></label>
+        <label>Passport client ID<input required bind:value={config.flight_passport.client_id}/></label>
+        <label>Passport client secret<input type="password" autocomplete="off" bind:value={config.flight_passport.client_secret} placeholder="Leave blank to keep saved secret"/></label>
+        <label>Organization UUID<input bind:value={config.credentials.organization_id} placeholder="Use Passport token organization"/></label>
+        <label>Operator UUID<input bind:value={config.credentials.operator_id} placeholder="Use registered aircraft operator"/></label>
+        <label>Default pilot UUID<input bind:value={config.credentials.default_pilot_id}/></label>
+        <label>Request timeout (seconds)<input type="number" min="1" max="300" bind:value={config.timeout_seconds}/></label>
+      </div>
+      <label class="toggle"><input type="checkbox" bind:checked={config.stock_ardupilot}/>Use stock ArduPilot</label>
       <label>GCS plan watch directory<input bind:value={config.watch_directory}/></label>
-      <p>Stable .plan files are uploaded after the handshake. Each new plan creates a one-hour operation starting five minutes after discovery. Review the operation before requesting permission and loading it.</p>
+      <p>Stable .plan files are uploaded after the handshake. Each new plan creates a one-hour operation starting five minutes after discovery. Review the operation before loading it onto the aircraft.</p>
       <label><input type="checkbox" bind:checked={config.auto_connect_drone}/>Automatically identify the sole connected drone</label>
       <label><input type="checkbox" bind:checked={config.auto_connect_server}/>Automatically authenticate and verify with Aerobridge</label>
       <p>Automatic handshake requires both options. The configured active default pilot is selected automatically.</p>
@@ -56,8 +89,9 @@
     </form>
     {#if status?.enabled}
     <div class="grid"><label>Trusted vehicle system ID<input type="number" min="1" max="255" bind:value={system}/></label><button disabled={busy} onclick={()=>action(()=>Service.ConnectTrusted(system),'Vehicle and server verified; select a pilot')}>Connect and verify vehicle</button></div>
+    {#if status.controllerID}<p>Detected flight controller UID2 <code>{status.controllerID}</code></p>{/if}
     <label>Active Trusted Flight pilot<select bind:value={pilot}><option value="">Choose a pilot</option>{#each status?.pilots||[] as p}<option value={p.id}>{name(p)} · {p.id}</option>{/each}</select></label>
-    <button disabled={busy||!pilot} onclick={()=>action(()=>Service.SelectTrustedPilot(pilot),'Fleet Management unlocked')}>Assign pilot</button>
+    <button disabled={busy || !status.pilots?.some(p => p.id === pilot)} onclick={()=>action(()=>Service.SelectTrustedPilot(pilot),'Fleet Management unlocked')}>Assign pilot</button>
     {/if}
   {:else if mode === 'fleet'}
     {#if status?.ready}
@@ -69,6 +103,10 @@
     <label>Local QGroundControl .plan path<input bind:value={localPlan}/></label>
     <button disabled={busy||!localPlan} onclick={()=>action(async()=>{const job=await Service.ImportTrustedPlan(localPlan,new Date(start).toISOString(),new Date(end).toISOString());operation=job.operationID;await choices()},'Plan uploaded and operation created')}>Import plan and create operation</button>
     <label>Flight operation<select bind:value={operation}><option value="">Choose an operation</option>{#each operations as op}<option value={op.id}>{name(op)} · {op.id}</option>{/each}</select></label>
+    {#if config?.stock_ardupilot}
+    <button disabled={busy||!operation} onclick={()=>action(()=>Service.LoadTrustedOperation(operation),'ArduPilot accepted the mission')}>Upload mission to ArduPilot</button>
+    <p>Upload replaces the stored mission on the disarmed aircraft. Review it and start the flight from your GCS.</p>
+    {:else}
     <button disabled={busy||!operation} onclick={()=>action(()=>Service.LoadTrustedOperation(operation),'Permission granted; plan, geo-cage and token verified on vehicle')}>Request permission and load vehicle</button>
     <p>Denied or pending permission prevents transfer. Plans are read only; saving a local revision creates a new plan. Loading requires a disarmed vehicle and bidirectional MAVLink.</p>
     <h3>Vehicle credentials</h3>
@@ -78,10 +116,23 @@
     <button disabled={busy} onclick={()=>action(async()=>{certificates=(await Service.GetTrustedCertificates())||[]},'Signed certificates retrieved')}>Retrieve signed certificates</button>
     {#each certificates as cert}<details><summary>{cert.id}</summary><pre>{JSON.stringify(cert.data,null,2)}</pre></details>{/each}
     <label>Aerobridge component ID<input bind:value={component}/></label><button disabled={busy||!component} onclick={()=>action(()=>Service.VerifyTrustedComponent(component),'Component authenticity verified')}>Verify component</button>
+    {/if}
     <h3>Completed flight logs</h3>
     {#each jobs as job}<p>Log {job.logID} · {job.stage || 'Awaiting signing'}</p>{#if job.stage !== 'signed'}<button disabled={busy} onclick={()=>action(async()=>{await Service.RetryTrustedLog(job.logID);await choices()},'Flight log signed')}>Retry signing {job.logID}</button>{/if}{/each}
+    {#if config?.stock_ardupilot}
+    <button disabled={busy} onclick={()=>action(async()=>{vehicleLogs=(await Service.GetStockFlightLogs())||[];vehicleLogID=0},'DataFlash logs retrieved')}>List DataFlash logs</button>
+    <label>Completed DataFlash log
+      <select bind:value={vehicleLogID}>
+        <option value={0}>Choose a log</option>
+        {#each vehicleLogs as log}
+        <option value={log.id}>Log {log.id} · {logDate(log.timeUTC)} · {(log.size/1024).toFixed(0)} KiB</option>
+        {/each}
+      </select>
+    </label>
+    {:else}
     <label>Vehicle raw JSON log path<input bind:value={logPath}/></label>
-    <button disabled={busy||!operation} onclick={()=>action(async()=>{try{await Service.CollectTrustedLog(operation,logPath)}finally{try{jobs=(await Service.GetTrustedJobs())||[]}catch{}}},'Raw log uploaded and signed by Aerobridge')}>Collect, upload and sign flight log</button>
+    {/if}
+    <button disabled={busy||!operation||(config?.stock_ardupilot && !selectedVehicleLog)} onclick={()=>action(collectLog,'Raw log uploaded and signed by Aerobridge')}>Collect, upload and sign flight log</button>
     {:else}<p>Fleet Management is locked. Complete the handshake in Connection settings.</p>{/if}
   {/if}
 </section>

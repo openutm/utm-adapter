@@ -32,6 +32,10 @@ export function Close(): $CancellablePromise<void> {
     return $Call.ByID(682221518);
 }
 
+export function CollectStockFlightLog(operationID: string, selected: $models.StockFlightLog): $CancellablePromise<$models.TrustedJob> {
+    return $Call.ByID(2825280346, operationID, selected);
+}
+
 /**
  * CollectTrustedLog reads the firmware-produced JSON file through MAVFTP. It
  * reconciles stable UUIDs before POST and signing, including lost responses.
@@ -46,6 +50,10 @@ export function CollectTrustedLog(operationID: string, remotePath: string): $Can
  */
 export function ConnectTrusted(systemID: number): $CancellablePromise<$models.TrustedStatus> {
     return $Call.ByID(902839211, systemID);
+}
+
+export function ConnectionStatus(): $CancellablePromise<$models.ConnectionStatus> {
+    return $Call.ByID(1990061464);
 }
 
 export function CreateTrustedOperation(planID: string, name: string, start: string, end: string): $CancellablePromise<$models.TrustedJob> {
@@ -73,6 +81,10 @@ export function GetFleet(): $CancellablePromise<$models.Fleet> {
 
 export function GetSnapshot(): $CancellablePromise<$models.Snapshot> {
     return $Call.ByID(3543970594);
+}
+
+export function GetStockFlightLogs(): $CancellablePromise<$models.StockFlightLog[] | null> {
+    return $Call.ByID(3798555925);
 }
 
 export function GetTrustedCertificates(): $CancellablePromise<$models.RegistryEntity[] | null> {
@@ -107,8 +119,8 @@ export function ImportTrustedPlan(path: string, start: string, end: string): $Ca
 }
 
 /**
- * LoadTrustedOperation transfers the exact server plan and granted artifacts.
- * It never arms the aircraft. Completion is reported only after read-back checks.
+ * LoadTrustedOperation uploads a stock ArduPilot mission or transfers the granted artifacts.
+ * It does not arm the aircraft or start its mission.
  */
 export function LoadTrustedOperation(id: string): $CancellablePromise<void> {
     return $Call.ByID(2164211962, id);

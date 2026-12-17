@@ -33,14 +33,14 @@ func (t *trustedModule) operation(ctx context.Context, id string) (trustedOperat
 	if err != nil {
 		return op, err
 	}
-	if json.Unmarshal(raw, &op) != nil || op.ID != id || !validUUID(op.Plan) || op.Aircraft != t.status.AircraftID || op.Pilot != t.status.PilotID || op.Organization != t.config.Credentials.OrganizationID || op.Operator != t.config.Credentials.OperatorID {
+	if json.Unmarshal(raw, &op) != nil || op.ID != id || !validUUID(op.Plan) || op.Aircraft != t.status.AircraftID || op.Pilot != t.status.PilotID || !strings.EqualFold(op.Organization, t.organizationID) || !strings.EqualFold(op.Operator, t.operatorID) {
 		return op, fmt.Errorf("operation must match the verified aircraft, pilot, operator and organization")
 	}
 	return op, nil
 }
 
-// LoadTrustedOperation transfers the exact server plan and granted artifacts.
-// It never arms the aircraft. Completion is reported only after read-back checks.
+// LoadTrustedOperation uploads a stock ArduPilot mission or transfers the granted artifacts.
+// It does not arm the aircraft or start its mission.
 func (s *Service) LoadTrustedOperation(id string) error {
 	return s.trustedCommand(func(ctx context.Context, t *trustedModule) error {
 		op, err := t.operation(ctx, id)
@@ -52,6 +52,29 @@ func (s *Service) LoadTrustedOperation(id string) error {
 		s.mu.Unlock()
 		if armed {
 			return fmt.Errorf("disarm the vehicle before loading artifacts")
+		}
+		rawPlan, err := t.api.request(ctx, "GET", "/gcs/flight-plans/"+op.Plan, nil, true)
+		if err != nil {
+			return err
+		}
+		var plan struct {
+			ID   string          `json:"id"`
+			Data json.RawMessage `json:"plan_file_json"`
+		}
+		if json.Unmarshal(rawPlan, &plan) != nil || plan.ID != op.Plan || !validTrustedPlan(plan.Data) {
+			return fmt.Errorf("stored flight plan is missing valid QGroundControl mission data")
+		}
+		if t.config.StockArduPilot {
+			items, err := stockMission(plan.Data, byte(t.status.SystemID))
+			if err != nil {
+				return err
+			}
+			link, closeLink, err := s.openStockLink(t)
+			if err != nil {
+				return err
+			}
+			defer closeLink()
+			return link.uploadMission(ctx, items)
 		}
 		raw, err := t.api.request(ctx, "PUT", "/gcs/flight-operations/"+id+"/permission", nil, true)
 		if err != nil {
@@ -85,17 +108,6 @@ func (s *Service) LoadTrustedOperation(id string) error {
 			if p.Lat < -90 || p.Lat > 90 || p.Lng < -180 || p.Lng > 180 {
 				return fmt.Errorf("invalid geo-cage coordinate")
 			}
-		}
-		rawPlan, err := t.api.request(ctx, "GET", "/gcs/flight-plans/"+op.Plan, nil, true)
-		if err != nil {
-			return err
-		}
-		var plan struct {
-			ID   string          `json:"id"`
-			Data json.RawMessage `json:"plan_file_json"`
-		}
-		if json.Unmarshal(rawPlan, &plan) != nil || plan.ID != op.Plan || !validTrustedPlan(plan.Data) {
-			return fmt.Errorf("invalid stored flight plan")
 		}
 		system := byte(t.status.SystemID)
 		if err = s.trustedDirectory(ctx, system); err != nil {
@@ -172,64 +184,74 @@ func (s *Service) CollectTrustedLog(operationID, remotePath string) (result Trus
 		if json.Unmarshal(raw, &log) != nil || log == nil {
 			return fmt.Errorf("PRO raw flight logs must be JSON objects")
 		}
-		hash := sha256.Sum256(raw)
-		key := trustedScope(t) + ":" + operationID + ":" + hex.EncodeToString(hash[:])
-		job := t.jobs[key]
-		if job.LogID == "" {
-			job = TrustedJob{OperationID: operationID, LogID: newID()}
-			t.jobs[key] = job
-			if e = s.persistTrustedJobs(t); e != nil {
-				return e
-			}
-		}
-		result = job
-		logs, e := t.api.list(ctx, "/gcs/flight-logs")
-		if e != nil {
-			return e
-		}
-		exists := false
-		for _, item := range logs {
-			var existing struct {
-				Operation string          `json:"operation"`
-				Raw       json.RawMessage `json:"raw_log"`
-			}
-			_ = json.Unmarshal(item.Data, &existing)
-			if item.ID == job.LogID || (existing.Operation == operationID && sameTrustedJSON(existing.Raw, raw)) {
-				exists = true
-				job.LogID = item.ID
-			}
-		}
-		if !exists {
-			var response []byte
-			response, e = t.api.request(ctx, "POST", "/gcs/flight-logs", map[string]any{"operation": operationID, "organization": t.config.Credentials.OrganizationID, "raw_log": json.RawMessage(raw)}, true)
-			if e != nil {
-				return e
-			}
-			job.LogID, e = trustedResponseID(response)
-			if e != nil {
-				return e
-			}
-		}
-		t.jobs[key] = job
-		result = job
-		if e = atomicTrustedFile(filepath.Join(filepath.Dir(s.path), "aerobridge_logs", job.LogID+".json"), raw); e != nil {
-			return e
-		}
-		if e = s.persistTrustedJobs(t); e != nil {
-			return e
-		}
-		return s.signTrustedLog(ctx, t, key, &result)
+		result, e = s.submitTrustedLog(ctx, t, operationID, raw, nil)
+		return e
 	})
 	return
 }
+
+func (s *Service) submitTrustedLog(ctx context.Context, t *trustedModule, operationID string, raw, binaryLog []byte) (TrustedJob, error) {
+	hash := sha256.Sum256(raw)
+	key := trustedScope(t) + ":" + operationID + ":" + hex.EncodeToString(hash[:])
+	job := t.jobs[key]
+	if job.LogID == "" {
+		job = TrustedJob{OperationID: operationID, LogID: newID()}
+		t.jobs[key] = job
+		if err := s.persistTrustedJobs(t); err != nil {
+			return job, err
+		}
+	}
+	// The API returns the raw log in collection entries. Read one entry per
+	// page so a large DataFlash record stays under the HTTP response limit.
+	found, err := t.api.find(ctx, "/gcs/flight-logs?page_size=1", func(item RegistryEntity) bool {
+		var existing struct {
+			Operation string          `json:"operation"`
+			Raw       json.RawMessage `json:"raw_log"`
+		}
+		_ = json.Unmarshal(item.Data, &existing)
+		return item.ID == job.LogID || (existing.Operation == operationID && sameTrustedJSON(existing.Raw, raw))
+	})
+	if err != nil {
+		return job, err
+	}
+	if found.ID != "" {
+		job.LogID = found.ID
+	} else {
+		response, err := t.api.request(ctx, "POST", "/gcs/flight-logs", map[string]any{"operation": operationID, "organization": t.organizationID, "raw_log": json.RawMessage(raw)}, true)
+		if err != nil {
+			return job, err
+		}
+		job.LogID, err = trustedResponseID(response)
+		if err != nil {
+			return job, err
+		}
+	}
+	archive := filepath.Join(filepath.Dir(s.path), "aerobridge_logs", job.LogID)
+	if binaryLog != nil {
+		if err := atomicTrustedFile(archive+".bin", binaryLog); err != nil {
+			return job, err
+		}
+	}
+	if err := atomicTrustedFile(archive+".json", raw); err != nil {
+		return job, err
+	}
+	t.jobs[key] = job
+	if err := s.persistTrustedJobs(t); err != nil {
+		return job, err
+	}
+	err = s.signTrustedLog(ctx, t, key, &job)
+	return job, err
+}
 func (s *Service) signTrustedLog(ctx context.Context, t *trustedModule, key string, result *TrustedJob) error {
 	job := t.jobs[key]
-	signed, e := t.api.list(ctx, "/gcs/signed-flight-logs")
-	if e != nil {
-		return e
-	}
-	for _, item := range signed {
-		if validTrustedReceipt(item.Data, job.LogID) {
+	if job.Stage != "signed" {
+		found, err := t.api.find(ctx, "/gcs/signed-flight-logs?page_size=1", func(item RegistryEntity) bool {
+			return validTrustedReceipt(item.Data, job.LogID)
+		})
+		if err != nil {
+			return err
+		}
+		if found.ID != "" {
 			job.Stage = "signed"
 		}
 	}
@@ -340,7 +362,7 @@ func (s *Service) RegisterTrustedPublicKey(remotePath string) error {
 				return s.persistTrustedJobs(t)
 			}
 		}
-		_, err = t.api.request(ctx, "POST", "/pki/credentials/", map[string]any{"name": trustedName("Vehicle public key", job.LogID), "token": string(raw), "token_type": 0, "extension": 0, "association": 3, "aircraft": t.status.AircraftID, "organization": t.config.Credentials.OrganizationID, "manufacturer": nil, "operator": nil, "is_active": true}, true)
+		_, err = t.api.request(ctx, "POST", "/pki/credentials/", map[string]any{"name": trustedName("Vehicle public key", job.LogID), "token": string(raw), "token_type": 0, "extension": 0, "association": 3, "aircraft": t.status.AircraftID, "organization": t.organizationID, "manufacturer": nil, "operator": nil, "is_active": true}, true)
 		if err == nil {
 			job.Stage = "registered"
 			t.jobs[key] = job
