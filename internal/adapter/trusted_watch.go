@@ -32,20 +32,16 @@ func (s *Service) runTrusted(ctx context.Context) {
 		t := s.trusted
 		t.mu.Lock()
 		if t.config.Enabled {
-			if t.api != nil && t.status.Ready && time.Now().After(nextHealth) {
+			if s.trustedFresh(t) && t.status.Ready && time.Now().After(nextHealth) {
 				nextHealth = time.Now().Add(10 * time.Second)
 				budget, cancel := context.WithTimeout(ctx, time.Duration(t.config.TimeoutSeconds)*time.Second)
-				_, err := t.api.request(budget, "GET", "/ping/", nil, false)
+				err := t.api.trustedHealth(budget)
 				cancel()
 				if err != nil {
-					t.status.Ready = false
-					t.status.AircraftID = ""
-					t.status.PilotID = ""
-					t.status.Server = linkResult(err, "")
 					trustedFailure(t, err)
 				}
 			}
-			if !s.trustedFresh(t) && t.config.AutoConnectDrone && t.config.AutoConnectServer && time.Now().After(nextConnect) {
+			if t.status.AircraftID == "" && t.config.AutoConnectDrone && t.config.AutoConnectServer && time.Now().After(nextConnect) {
 				nextConnect = time.Now().Add(30 * time.Second)
 				s.mu.Lock()
 				system := byte(0)

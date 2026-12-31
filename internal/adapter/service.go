@@ -79,6 +79,7 @@ type Service struct {
 	ftpReplies      chan [251]byte
 	ftpSystem       byte
 	ftpSequence     uint16
+	stockTransfer   *stockLink
 	syncMu          sync.Mutex
 	sessionSent     map[string]time.Time
 	records         *Records
@@ -409,6 +410,9 @@ func (s *Service) consume(ev gomavlib.Event) {
 			s.vehicleChannels = map[byte]*gomavlib.Channel{}
 		}
 		s.vehicleChannels[id] = e.Channel
+		if s.stockTransfer != nil {
+			s.stockTransfer.offer(e)
+		}
 		if m, ok := e.Message().(*common.MessageFileTransferProtocol); ok && s.ftpReplies != nil && id == s.ftpSystem && m.TargetSystem == 254 && (m.TargetComponent == 0 || m.TargetComponent == 1) {
 			select {
 			case s.ftpReplies <- m.Payload:

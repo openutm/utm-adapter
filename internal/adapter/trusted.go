@@ -3,6 +3,7 @@ package adapter
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -30,12 +31,14 @@ type TrustedStatus struct {
 	Detail       string           `json:"detail"`
 }
 type trustedModule struct {
-	loadErr error
-	mu      sync.Mutex
-	config  TrustedConfig
-	status  TrustedStatus
-	api     *Aerobridge
-	expires time.Time
+	loadErr        error
+	mu             sync.Mutex
+	config         TrustedConfig
+	status         TrustedStatus
+	api            *Aerobridge
+	expires        time.Time
+	organizationID string
+	operatorID     string
 	// Reconciliation markers are persisted before remote writes; PRO assigns record UUIDs.
 	watchSeen map[string]time.Time
 	jobs      map[string]TrustedJob
@@ -72,6 +75,9 @@ func (s *Service) ApplyTrustedConfig(c TrustedConfig) error {
 	}
 	t.config = c
 	t.api = nil
+	t.expires = time.Time{}
+	t.organizationID = ""
+	t.operatorID = ""
 	t.status = TrustedStatus{Enabled: c.Enabled, Detail: "Complete the connection handshake"}
 	return nil
 }
@@ -89,19 +95,28 @@ func (s *Service) trustedFresh(t *trustedModule) bool {
 	v, ok := s.vehicles[byte(t.status.SystemID)]
 	running := s.state.Running
 	s.mu.Unlock()
-	fresh := t.config.Enabled && running && ok && time.Since(v.HeartbeatAt) < 5*time.Second && v.ControllerID == t.status.ControllerID && time.Now().Before(t.expires)
-	if t.api != nil && !time.Now().Before(t.expires) {
+	vehicleFresh := running && ok && t.status.ControllerID != "" && time.Since(v.HeartbeatAt) < 5*time.Second && v.ControllerID == t.status.ControllerID
+	tokenFresh := time.Now().Before(t.expires)
+	if t.api != nil && !tokenFresh {
 		t.status.Server = Link{State: "waiting", Detail: "Passport authentication required"}
 	}
+	if !vehicleFresh && t.status.Drone.State == "connected" {
+		t.status.Drone = Link{State: "waiting", Detail: "Connect the verified vehicle and repeat handshake"}
+	}
+	fresh := t.config.Enabled && vehicleFresh && tokenFresh
 	if !fresh {
 		t.status.Ready = false
 		t.status.AircraftID = ""
 		t.status.PilotID = ""
-		t.status.Drone = Link{State: "waiting", Detail: "Connect the verified vehicle and repeat handshake"}
+		t.status.Pilots = nil
+		t.operatorID = ""
 	}
 	return fresh
 }
-func (t *trustedModule) authenticate(ctx context.Context) error {
+func (t *trustedModule) connectServer(ctx context.Context) error {
+	t.api = nil
+	t.expires = time.Time{}
+	t.organizationID = ""
 	c := t.config
 	form := url.Values{"grant_type": {"client_credentials"}, "client_id": {c.FlightPassport.ClientID}, "client_secret": {c.FlightPassport.ClientSecret}, "audience": {c.FlightPassport.Audience}, "scope": {"aerobridge.read aerobridge.write"}}
 	endpoint := strings.TrimRight(c.FlightPassport.URL, "/") + "/" + strings.TrimLeft(c.FlightPassport.TokenURL, "/")
@@ -126,10 +141,56 @@ func (t *trustedModule) authenticate(ctx context.Context) error {
 	if json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&token) != nil || token.AccessToken == "" || token.ExpiresIn <= 0 {
 		return fmt.Errorf("invalid Passport token response")
 	}
-	t.api = NewAerobridge(Config{AerobridgeURL: c.ServerURL, AerobridgeToken: token.AccessToken, AerobridgeEnabled: true})
-	t.api.client.client = client
-	t.expires = time.Now().Add(time.Duration(token.ExpiresIn) * time.Second)
+	expires := time.Now().Add(time.Duration(token.ExpiresIn) * time.Second)
+	org, err := passportOrganization(token.AccessToken, c.Credentials.OrganizationID)
+	if err != nil {
+		return err
+	}
+	api := NewAerobridge(Config{AerobridgeURL: c.ServerURL, AerobridgeToken: token.AccessToken, AerobridgeEnabled: true})
+	api.client.client = client
+	if err := api.trustedHealth(ctx); err != nil {
+		return fmt.Errorf("Aerobridge authentication check failed: %w", err)
+	}
+	if !time.Now().Before(expires) {
+		return fmt.Errorf("Passport token expired during the Aerobridge authentication check")
+	}
+	t.api = api
+	t.organizationID = org
+	t.expires = expires
 	return nil
+}
+
+func (a *Aerobridge) trustedHealth(ctx context.Context) error {
+	_, err := a.request(ctx, "GET", "/ping/", nil, true)
+	return err
+}
+
+// The subject identifies the organization for client-side record matching.
+// Aerobridge verifies the bearer token before the adapter uses that identity.
+func passportOrganization(token, configured string) (string, error) {
+	parts := strings.SplitN(token, ".", 4)
+	if len(parts) == 1 && configured != "" {
+		return strings.ToLower(configured), nil
+	}
+	if len(parts) != 3 || parts[0] == "" || parts[2] == "" {
+		return "", fmt.Errorf("Passport token has no organization UUID")
+	}
+	var claims struct {
+		Subject string `json:"sub"`
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil || json.Unmarshal(payload, &claims) != nil {
+		return "", fmt.Errorf("Passport token has invalid claims")
+	}
+	subject := strings.TrimSpace(strings.Trim(strings.TrimSpace(claims.Subject), "\"'"))
+	subject = strings.TrimSpace(strings.TrimSuffix(subject, "@clients"))
+	if !validUUID(subject) {
+		return "", fmt.Errorf("Passport token has no organization UUID")
+	}
+	if configured != "" && !strings.EqualFold(configured, subject) {
+		return "", fmt.Errorf("Passport token organization differs from the configured organization")
+	}
+	return strings.ToLower(subject), nil
 }
 
 // ConnectTrusted authenticates before querying the vehicle registry. Pilot selection
@@ -143,12 +204,15 @@ func (s *Service) ConnectTrusted(systemID int) (result TrustedStatus, err error)
 	return s.connectTrusted(context.Background(), t, systemID)
 }
 func (s *Service) connectTrusted(parent context.Context, t *trustedModule, systemID int) (result TrustedStatus, err error) {
-	t.status = TrustedStatus{Enabled: t.config.Enabled, SystemID: systemID, Detail: "Handshake incomplete"}
+	t.status = TrustedStatus{Enabled: t.config.Enabled, SystemID: systemID, Detail: "Handshake incomplete",
+		Drone:  Link{State: "waiting", Detail: "Waiting for vehicle verification"},
+		Server: Link{State: "waiting", Detail: "Waiting for Passport authentication"}}
+	t.operatorID = ""
+	failedLink := &t.status.Server
 	defer func() {
 		if err != nil {
-			t.status.Ready = false
 			t.status.Detail = err.Error()
-			t.status.Server = linkResult(err, "")
+			*failedLink = linkResult(err, "")
 		}
 		result = t.status
 	}()
@@ -160,12 +224,11 @@ func (s *Service) connectTrusted(parent context.Context, t *trustedModule, syste
 	}
 	ctx, cancel := context.WithTimeout(parent, time.Duration(t.config.TimeoutSeconds)*time.Second)
 	defer cancel()
-	if err = t.authenticate(ctx); err != nil {
+	if err = t.connectServer(ctx); err != nil {
 		return
 	}
-	if _, err = t.api.request(ctx, "GET", "/ping/", nil, false); err != nil {
-		return
-	}
+	t.status.Server = linkResult(nil, "Passport token accepted by Aerobridge")
+	failedLink = &t.status.Drone
 	// A direct or bidirectional router connection is necessary for this request.
 	if err = s.requestController(ctx, byte(systemID)); err != nil {
 		return
@@ -179,25 +242,46 @@ func (s *Service) connectTrusted(parent context.Context, t *trustedModule, syste
 	t.status.ControllerID = v.ControllerID
 	t.status.Drone = linkResult(nil, "Flight controller identified")
 	var aircraft struct {
-		ID         string `json:"id"`
-		Status     int    `json:"status"`
-		Controller string `json:"flight_controller_id"`
+		ID           string `json:"id"`
+		Status       int    `json:"status"`
+		Controller   string `json:"flight_controller_id"`
+		Organization string `json:"organization"`
+		Operator     string `json:"operator"`
 	}
 	raw, e := t.api.request(ctx, "GET", "/registry/aircraft/rfm/"+url.PathEscape(v.ControllerID), nil, true)
 	if e != nil {
+		failedLink = &t.status.Server
 		err = e
 		return
 	}
-	if json.Unmarshal(raw, &aircraft) != nil || !validUUID(aircraft.ID) || aircraft.Status != 1 || aircraft.Controller != v.ControllerID {
-		return result, fmt.Errorf("aircraft identity is unregistered, mismatched or inactive")
+	if json.Unmarshal(raw, &aircraft) != nil || !validUUID(aircraft.ID) || aircraft.Status != 1 || aircraft.Controller != v.ControllerID || !strings.EqualFold(aircraft.Organization, t.organizationID) || !validUUID(aircraft.Operator) {
+		return result, fmt.Errorf("aircraft must be active and have a matching controller, organization and registered operator")
 	}
-	t.status.AircraftID = aircraft.ID
-	t.status.Pilots, err = t.api.list(ctx, "/registry/pilots/")
+	if configured := t.config.Credentials.OperatorID; configured != "" && !strings.EqualFold(configured, aircraft.Operator) {
+		return result, fmt.Errorf("aircraft is registered to a different operator")
+	}
+	t.status.Drone = linkResult(nil, "Aircraft registration verified")
+	failedLink = &t.status.Server
+	pilots, err := t.api.list(ctx, "/registry/pilots/")
 	if err != nil {
 		return
 	}
-	t.status.Server = linkResult(nil, "Passport and aircraft verification succeeded")
+	t.operatorID = strings.ToLower(aircraft.Operator)
+	t.status.AircraftID = aircraft.ID
+	for _, entry := range pilots {
+		var pilot struct {
+			Active       bool   `json:"is_active"`
+			Operator     string `json:"operator"`
+			Organization string `json:"organization"`
+		}
+		if json.Unmarshal(entry.Data, &pilot) == nil && pilot.Active && strings.EqualFold(pilot.Operator, t.operatorID) && strings.EqualFold(pilot.Organization, t.organizationID) {
+			t.status.Pilots = append(t.status.Pilots, entry)
+		}
+	}
 	t.status.Detail = "Select an active pilot to unlock Fleet Management"
+	if len(t.status.Pilots) == 0 {
+		t.status.Detail = "No active pilots are registered to this aircraft's operator"
+	}
 	return
 }
 func (s *Service) SelectTrustedPilot(id string) error {
@@ -216,13 +300,6 @@ func (s *Service) selectTrustedPilot(t *trustedModule, id string) error {
 	}
 	for _, p := range t.status.Pilots {
 		if p.ID == id {
-			var pilot struct {
-				Active   bool   `json:"is_active"`
-				Operator string `json:"operator"`
-			}
-			if json.Unmarshal(p.Data, &pilot) != nil || !pilot.Active || pilot.Operator != t.config.Credentials.OperatorID {
-				return fmt.Errorf("pilot must be active and assigned to this operator")
-			}
 			t.status.PilotID = id
 			t.status.Ready = true
 			t.status.Detail = "Trusted Flight is ready"
@@ -314,7 +391,7 @@ func (s *Service) createTrustedOperation(ctx context.Context, t *trustedModule, 
 	if !start.After(time.Now()) {
 		return job, fmt.Errorf("operation start time has passed; choose a future interval")
 	}
-	response, e := t.api.request(ctx, "POST", path, map[string]any{"name": remoteName, "organization": t.config.Credentials.OrganizationID, "operator": t.config.Credentials.OperatorID, "drone": t.status.AircraftID, "pilot": t.status.PilotID, "flight_plan": planID, "start_datetime": start, "end_datetime": end}, true)
+	response, e := t.api.request(ctx, "POST", path, map[string]any{"name": remoteName, "organization": t.organizationID, "operator": t.operatorID, "drone": t.status.AircraftID, "pilot": t.status.PilotID, "flight_plan": planID, "start_datetime": start, "end_datetime": end}, true)
 	if e != nil {
 		return job, e
 	}
@@ -378,7 +455,7 @@ func (s *Service) importTrustedPlan(ctx context.Context, t *trustedModule, path 
 	}
 	if !found {
 		var response []byte
-		response, e = t.api.request(ctx, "POST", "/gcs/flight-plans", map[string]any{"name": remoteName, "organization": t.config.Credentials.OrganizationID, "plan_file_json": json.RawMessage(raw)}, true)
+		response, e = t.api.request(ctx, "POST", "/gcs/flight-plans", map[string]any{"name": remoteName, "organization": t.organizationID, "plan_file_json": json.RawMessage(raw)}, true)
 		if e != nil {
 			return job, e
 		}
@@ -451,7 +528,15 @@ func (s *Service) GetTrustedJobs() (out []TrustedJob, err error) {
 }
 
 func trustedScope(t *trustedModule) string {
-	return t.config.ServerURL + ":" + t.config.Credentials.OrganizationID + ":" + t.config.Credentials.OperatorID
+	organization, operator := t.organizationID, t.operatorID
+	// Keep existing job keys when explicit UUIDs match the verified identity.
+	if configured := t.config.Credentials.OrganizationID; strings.EqualFold(configured, organization) {
+		organization = configured
+	}
+	if configured := t.config.Credentials.OperatorID; strings.EqualFold(configured, operator) {
+		operator = configured
+	}
+	return t.config.ServerURL + ":" + organization + ":" + operator
 }
 func trustedMarker(item RegistryEntity, marker string) bool {
 	return marker != "" && strings.HasSuffix(entityName(item), " [adapter:"+marker+"]")
@@ -473,6 +558,8 @@ func trustedFailure(t *trustedModule, err error) {
 		t.status.Ready = false
 		t.status.AircraftID = ""
 		t.status.PilotID = ""
+		t.status.Pilots = nil
+		t.operatorID = ""
 		t.status.Server = linkResult(err, "")
 	}
 	t.status.Detail = err.Error()

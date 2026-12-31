@@ -12,6 +12,9 @@ type apiPage struct {
 	Count   int               `json:"count"`
 	Results []json.RawMessage `json:"results"`
 	Next    *string           `json:"next"`
+	Links   struct {
+		Next *string `json:"next"`
+	} `json:"links"`
 }
 
 func (b *Blender) captureDocuments(ctx context.Context, r *Records) error {
@@ -66,44 +69,70 @@ func NewAerobridge(c Config) *Aerobridge {
 }
 func (a *Aerobridge) list(ctx context.Context, path string) ([]RegistryEntity, error) {
 	out := []RegistryEntity{}
-	for page := 1; page <= 10000; page++ {
-		// Never follow an API-supplied URL with the registry bearer credential.
-		sep := "?"
-		if len(path) > 0 && containsQuery(path) {
-			sep = "&"
+	err := a.visit(ctx, path, func(item RegistryEntity) bool {
+		out = append(out, item)
+		return false
+	})
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (a *Aerobridge) find(ctx context.Context, path string, match func(RegistryEntity) bool) (RegistryEntity, error) {
+	var found RegistryEntity
+	err := a.visit(ctx, path, func(item RegistryEntity) bool {
+		if !match(item) {
+			return false
 		}
+		found = item
+		return true
+	})
+	return found, err
+}
+
+func (a *Aerobridge) visit(ctx context.Context, path string, visit func(RegistryEntity) bool) error {
+	// Never follow an API-supplied URL with the registry bearer credential.
+	sep := "?"
+	if containsQuery(path) {
+		sep = "&"
+	}
+	for page := 1; page <= 10000; page++ {
 		raw, err := a.request(ctx, "GET", fmt.Sprintf("%s%spage=%d", path, sep, page), nil, true)
 		if err != nil {
-			return nil, fmt.Errorf("Aerobridge: %w", err)
+			return fmt.Errorf("Aerobridge: %w", err)
 		}
 		var items []json.RawMessage
 		var p apiPage
 		if err = json.Unmarshal(raw, &items); err != nil {
 			if err = json.Unmarshal(raw, &p); err != nil || p.Results == nil {
-				return nil, fmt.Errorf("invalid Aerobridge collection")
+				return fmt.Errorf("invalid Aerobridge collection")
 			}
 			items = p.Results
 		}
 		for _, d := range items {
-			var item RegistryEntity
 			var id struct {
 				ID string `json:"id"`
 			}
 			if err = json.Unmarshal(d, &id); err != nil || !validUUID(id.ID) {
-				return nil, fmt.Errorf("invalid Aerobridge entity ID")
+				return fmt.Errorf("invalid Aerobridge entity ID")
 			}
-			item.ID = id.ID
-			item.Data = d
-			out = append(out, item)
+			if visit(RegistryEntity{ID: id.ID, Data: d}) {
+				return nil
+			}
 		}
-		if p.Next == nil || *p.Next == "" {
-			return out, nil
+		next := p.Next
+		if next == nil {
+			next = p.Links.Next
+		}
+		if next == nil || *next == "" {
+			return nil
 		}
 		if len(items) == 0 {
-			return nil, fmt.Errorf("incomplete Aerobridge pagination")
+			return fmt.Errorf("incomplete Aerobridge pagination")
 		}
 	}
-	return nil, fmt.Errorf("Aerobridge pagination limit exceeded")
+	return fmt.Errorf("Aerobridge pagination limit exceeded")
 }
 func containsQuery(s string) bool { u, _ := url.Parse(s); return u != nil && u.RawQuery != "" }
 func (a *Aerobridge) Health(ctx context.Context) error {
